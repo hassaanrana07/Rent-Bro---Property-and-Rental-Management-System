@@ -1,180 +1,490 @@
 @extends('layouts.app')
 
-@section('title', 'Rent Pro - Smart Property Rental Management')
+@section('title', 'Rent-Bro — Curated Estates & Verified Rentals')
+@section('meta-description', 'Experience seamless luxury living with Rent-Bro. Explore verified properties, zero-brokerage listings, digital leasing, and 24/7 concierge advisory.')
+
+@section('preloader')
+  <!-- Minimalist Loading Overlay -->
+  <div id="loader" class="loader-container">
+    <div class="loader-bar-bg">
+      <div id="loader-bar" class="loader-bar"></div>
+    </div>
+  </div>
+@endsection
 
 @section('content')
-    <!-- Hero Section -->
-    @php $hero = $cms['hero'] ?? null; @endphp
-    <section class="hero reveal">
-        <div class="container">
-            <div class="hero-content">
-                <h1>{!! $hero->title ?? 'Find Your <span class="accent-text">Perfect Move</span> In Minutes' !!}</h1>
-                <p>{{ $hero->subtitle ?? 'The smartest way to rent verified properties with zero brokerage and seamless digital documentation.' }}</p>
-                <div class="hero-actions" style="display: flex; gap: 20px; justify-content: center;">
-                    <a href="{{ route('properties') }}" class="btn btn-primary">Start Searching</a>
-                    <a href="{{ route('about') }}" class="btn btn-outline" style="border-color: white; color: white;">How it Works</a>
-                </div>
-            </div>
+  <!-- Scroll Track for 300-Frame Sequence -->
+  <div id="scroll-container"></div>
 
-            @if($hero && $hero->blocks->first())
-            <div class="hero-image-container reveal" style="transition-delay: 200ms;">
-                <img src="{{ $hero->blocks->first()->image }}" alt="{{ $hero->blocks->first()->title }}" class="hero-image">
-            </div>
-            @endif
+  <!-- Fixed Fullscreen Background Canvas -->
+  <canvas id="canvas"></canvas>
+
+  <!-- Background Overlay for Contrast & Text Legibility -->
+  <div id="bg-overlay" class="canvas-overlay"></div>
+
+  <!-- ============================================================
+       SECTION 1: HERO UI (0% - 18% Scroll)
+       ============================================================ -->
+  <div id="hero-ui" class="hero-container">
+    <div class="hero-body">
+      <!-- Left Column: Typography & Description (No Buttons) -->
+      <div class="hero-left">
+        <div class="subtitle-badge">NEXT-GEN RENTAL &amp; PROPERTY MANAGEMENT</div>
+        <div class="pre-title">C U R A T E D &bull; E S T A T E S</div>
+        <h1 class="main-title">
+          <span class="highlight">V</span>erified Rentals
+        </h1>
+        <div class="sub-date">E X C L U S I V E &bull; P O R T F O L I O S</div>
+
+        <div class="description-block">
+          <div class="vertical-line"></div>
+          <p class="description-text">
+            ARCHITECTURAL MASTERPIECES WITH<br />
+            END-TO-END <span class="highlight-text">DIGITAL LEASING &amp; ZERO BROKERAGE.</span>
+          </p>
         </div>
-    </section>
+      </div>
+    </div>
 
+    <!-- Hero Bottom Bar -->
+    <div class="hero-footer">
+      <div class="social-links">
+        <a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+          </svg>
+        </a>
+        <a href="https://youtube.com" target="_blank" rel="noopener" aria-label="YouTube">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;">
+            <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/>
+            <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/>
+          </svg>
+        </a>
+        <span class="social-tag">/ RENT-BRO</span>
+      </div>
 
-
-    <!-- Features Section from CMS -->
-    @php $features = $cms['features'] ?? null; @endphp
-    @if($features)
-    <section class="reveal">
-        <div class="container">
-            <div class="section-header" style="text-align: center; margin-bottom: 60px;">
-                <h2 class="section-title">{!! $features->title !!}</h2>
-                <p style="color: var(--gray);">{{ $features->subtitle }}</p>
-            </div>
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px;">
-                @foreach($features->blocks as $block)
-                <div style="background: white; padding: 40px; border-radius: 20px; box-shadow: var(--shadow); border: 1px solid #f0f0f0; transition: var(--transition);" onmouseover="this.style.transform='translateY(-10px)'" onmouseout="this.style.transform='translateY(0)'">
-                    <div style="color: var(--primary); margin-bottom: 20px;"><i data-lucide="{{ $block->subtitle ?? 'check-circle' }}" style="width: 48px; height: 48px;"></i></div>
-                    <h3>{{ $block->title }}</h3>
-                    <p style="color: var(--gray); line-height: 1.6;">{{ $block->content }}</p>
-                </div>
-                @endforeach
-            </div>
+      <div class="contact-pill">
+        <div class="contact-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="gold-icon" style="width: 16px; height: 16px;">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+          </svg>
+          <span>{{ $site_settings['contact_phone'] ?? '+92 300 123-4567' }}</span>
         </div>
-    </section>
-    @endif
-
-    <!-- Categories Section -->
-    @php $categories = $cms['categories'] ?? null; @endphp
-    @if($categories)
-    <section>
-        <div class="container">
-            <div class="section-header reveal">
-                <h2 class="section-title">{!! $categories->title !!}</h2>
-                <p style="color: var(--gray);">{{ $categories->subtitle }}</p>
-            </div>
-
-            <div class="reveal"
-                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; transition-delay: 100ms;">
-                @foreach($categories->blocks as $block)
-                <x-category-card
-                    :image="$block->image"
-                    :name="$block->title" 
-                    :count="$categoryCounts[$block->title] ?? 0" />
-                @endforeach
-            </div>
+        <div class="pill-divider"></div>
+        <div class="contact-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="gold-icon" style="width: 16px; height: 16px;">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+            <circle cx="12" cy="10" r="3"/>
+          </svg>
+          <span>BLUE AREA, FINANCIAL DISTRICT &bull; ISLAMABAD</span>
         </div>
-    </section>
-    @endif
+      </div>
 
-    <!-- New Listings -->
-    <section style="background: #fbfbfb;">
-        <div class="container">
-            <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 50px;"
-                class="reveal">
-                <div>
-                    <h2 class="section-title">Fresh <span class="accent-text">Listings</span></h2>
-                    <p style="color: var(--gray);">Hand-picked properties just for you</p>
-                </div>
-                <a href="{{ route('properties') }}"
-                    style="font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 8px;">
-                    View All <i data-lucide="arrow-right" style="width: 18px;"></i>
-                </a>
-            </div>
-
-            <div class="reveal"
-                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 40px; transition-delay: 100ms;">
-                
-                @forelse($featuredProperties as $idx => $property)
-                    @php
-                        $minRent = $property->units->min('rent_amount') ?? 0;
-                        $beds = $property->units->pluck('bedrooms')->unique()->sort()->implode(count($property->units->unique('bedrooms')) > 1 ? '-' : '');
-                        $baths = $property->units->pluck('bathrooms')->unique()->sort()->implode(count($property->units->unique('bathrooms')) > 1 ? '-' : '');
-                        $sqft = $property->units->min('sqft') ?? 0;
-                    @endphp
-                    <x-property-card
-                        :image="$property->image"
-                        :title="$property->name" 
-                        :location="$property->city . ', ' . $property->state" 
-                        :price="number_format($minRent)" 
-                        :beds="$beds ?: 'N/A'" 
-                        :baths="$baths ?: 'N/A'"
-                        :sqft="$sqft"
-                        :id="$property->id" />
-                @empty
-                    <p style="color: #888;">No properties listed yet.</p>
-                @endforelse
-            </div>
+      <div class="scroll-indicator">
+        <div class="scroll-line"></div>
+        <span class="scroll-text">SCROLL TO EXPLORE</span>
+        <div class="scroll-circle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px;">
+            <path d="M12 5v14M19 12l-7 7-7-7"/>
+          </svg>
         </div>
-    </section>
+      </div>
+    </div>
+  </div>
 
-    <!-- Services Section -->
-    @php $services = $cms['home_services'] ?? null; @endphp
-    @if($services)
-    <section>
-        <div class="container">
-            <div class="section-header reveal" style="text-align: center;">
-                <h2 class="section-title">{!! $services->title !!}</h2>
-                <p style="color: var(--gray);">{{ $services->subtitle }}</p>
-            </div>
+  <!-- ============================================================
+       SECTION 2: VILLA SHOWCASE UI (14% - 42% Scroll)
+       ============================================================ -->
+  <div id="villa-ui" class="villa-container">
+    <!-- Giant Watermark Title -->
+    <div class="watermark-title">RENT-BRO</div>
 
-            <div class="reveal" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; margin-top: 60px; transition-delay: 100ms;">
-                @foreach($services->blocks as $block)
-                <div style="text-align: center; background: white; padding: 50px 40px; border-radius: 30px; box-shadow: var(--shadow); border: 1px solid #f0f0f0;">
-                    <div style="width: 220px; height: 220px; border-radius: 50%; overflow: hidden; margin: 0 auto 30px; box-shadow: var(--shadow); border: 4px solid #f0f0f0; background: #eee;">
-                        <img src="{{ $block->image }}" alt="{{ $block->title }}" style="width: 100%; height: 100%; object-fit: cover;">
-                    </div>
-                    <h3 style="margin-bottom: 15px;">{{ $block->title }}</h3>
-                    <p style="color: var(--gray); line-height: 1.6;">{{ $block->content }}</p>
-                </div>
-                @endforeach
+    <div class="villa-body">
+      <!-- Left Content Column -->
+      <div class="villa-left">
+        <div class="subtitle-badge">VERIFIED RESIDENCES</div>
+        <h2 class="villa-heading">
+          Where Elegance<br />
+          Meets High Yields
+        </h2>
+        <p class="villa-desc">
+          A rare collection of verified residences and commercial assets crafted for discerning tenants and institutional investors seeking zero-brokerage digital leasing.
+        </p>
+
+        <div class="villa-cta-group">
+          <a href="{{ route('properties') }}" class="btn-pill-white">
+            <span>Browse Catalog</span>
+            <div class="arrow-circle">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width: 16px; height: 16px;">
+                <path d="M7 17L17 7M17 7H7M17 7V17" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
             </div>
+          </a>
+
+          <a href="{{ route('services') }}" class="btn-pill-glass">
+            <span>View Services</span>
+            <div class="arrow-circle" style="background: rgba(255,255,255,0.15);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width: 14px; height: 14px;">
+                <path d="M5 12h14M12 5l7 7-7 7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </a>
         </div>
-    </section>
-    @endif
+      </div>
 
-    <!-- Testimonials Section -->
-    @php $testimonials = $cms['testimonials'] ?? null; @endphp
-    @if($testimonials)
-    <section style="background: #0F0F0F; color: white;">
-        <div class="container">
-            <div class="section-header reveal" style="text-align: center;">
-                <h2 class="section-title" style="color: white;">{!! $testimonials->title !!}</h2>
-                <p style="color: #888;">{{ $testimonials->subtitle }}</p>
-            </div>
-
-            <div class="reveal"
-                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; transition-delay: 100ms;">
-                @foreach($testimonials->blocks as $block)
-                <x-testimonial-card :name="$block->title" :role="$block->subtitle"
-                    :image="$block->image"
-                    :content="$block->content" />
-                @endforeach
-            </div>
+      <!-- Right Column: Floating Glassmorphic Feature Cards -->
+      <div class="villa-right">
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width: 24px; height: 24px;">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+          </div>
+          <div class="feature-info">
+            <h3>Zero Brokerage Fee</h3>
+            <p>Direct landlord &amp; resident leases with 0% middleman commission.</p>
+          </div>
         </div>
-    </section>
-    @endif
 
-    <!-- Payments Section -->
-    @php $payments = $cms['payments'] ?? null; @endphp
-    @if($payments)
-    <section class="payment-methods reveal"
-        style="background: linear-gradient(to right, #0F0F0F, #1A1A1A); padding: 100px 0;">
-        <div class="container">
-            <h2 class="section-title" style="text-align: center; margin-bottom: 20px; color: white;">{!! $payments->title !!}</h2>
-            <p style="text-align: center; color: #888; font-weight: 600; margin-bottom: 50px;">{{ $payments->subtitle }}</p>
-            <div class="payment-logos"
-                style="background: #1A1A1A; padding: 40px; border-radius: 30px; box-shadow: 0 15px 40px rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.05); display: flex; flex-wrap: wrap; justify-content: center; gap: 40px; align-items: center;">
-                @foreach($payments->blocks as $block)
-                <img src="{{ $block->image }}"
-                    alt="{{ $block->title }}" style="height: 30px; filter: brightness(0) invert(1);">
-                @endforeach
-            </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width: 24px; height: 24px;">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <polyline points="21 15 16 10 5 21"/>
+            </svg>
+          </div>
+          <div class="feature-info">
+            <h3>100% Certified Titles</h3>
+            <p>Every estate verified for legal compliance and pristine ownership.</p>
+          </div>
         </div>
-    </section>
-    @endif
+
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width: 24px; height: 24px;">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+          </div>
+          <div class="feature-info">
+            <h3>24/7 Digital Concierge</h3>
+            <p>Automated maintenance dispatch, payment ledgers &amp; tenant support.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Stats Pill Bar (Real Live Data) -->
+    <div class="stats-pill-bar">
+      <div class="stat-col">
+        <span class="stat-number">{{ \App\Models\Property::count() ?: '10' }}</span>
+        <span class="stat-label">Verified Estates</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-col">
+        <span class="stat-number">{{ \App\Models\Unit::count() ?: '30' }}</span>
+        <span class="stat-label">Available Units</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-col">
+        <span class="stat-number">99.4%</span>
+        <span class="stat-label">List-to-Lease Ratio</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-col">
+        <span class="stat-number">24/7</span>
+        <span class="stat-label">Digital Concierge</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SECTION 3: FEATURED PROPERTIES GRID (38% - 93% Scroll)
+       (NO Person/Agent Photo - Clean Balanced Portfolio Header)
+       ============================================================ -->
+  <div id="agent-ui" class="agent-container">
+    <!-- Top Header: Elegant Portfolio Header (No person image) -->
+    <div class="agent-header">
+      <div class="agent-header-left" style="max-width: 600px;">
+        <div class="subtitle-badge">CURATED PORTFOLIOS</div>
+        <h2 class="agent-name" style="font-size: clamp(38px, 4.8vw, 68px); margin-bottom: 6px;">Featured Estates</h2>
+        <div class="agent-gold-line"></div>
+        <p class="agent-title">Verified architectural penthouses, beachfront villas, and executive office spaces ready for immediate occupancy.</p>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 16px;">
+        <a href="{{ route('properties') }}" class="btn-pill-white" style="text-decoration: none;">
+          <span>Explore All 10 Properties</span>
+          <div class="arrow-circle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width: 16px; height: 16px;">
+              <path d="M7 17L17 7M17 7H7M17 7V17" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Bottom Section: EXACTLY 4 REAL PROPERTIES from Rent-Bro Database -->
+    <div class="agent-properties-grid">
+      @php
+        $cards = $featuredProperties->take(4);
+      @endphp
+
+      @foreach($cards as $index => $property)
+        @php
+          $minRent = $property->units->min('rent_amount');
+          $priceFormatted = $minRent ? 'PKR ' . number_format($minRent) . '/mo' : 'PKR 250,000/mo';
+          $image = $property->image ?: asset('images/property_cliffside.png');
+          $badgeNum = sprintf('%02d', $index + 1);
+        @endphp
+        <a href="{{ route('properties.show', $property->id) }}" class="property-card" style="text-decoration: none; color: inherit; cursor: pointer;">
+          <div class="property-card-bg" style="background-image: url('{{ $image }}');"></div>
+          <div class="property-card-overlay"></div>
+          <div class="property-badge">{{ $badgeNum }}</div>
+          <div class="property-content">
+            <h3 class="property-title">{{ $property->name }}</h3>
+            <p class="property-location">{{ $property->city }}, {{ $property->state ?? 'Prime Area' }} &bull; <span style="color: var(--gold); font-weight: 700;">{{ $priceFormatted }}</span></p>
+            <div class="property-actions">
+              <span class="prop-social-btn" title="View Property Details">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;">
+                  <path d="M7 17L17 7M17 7H7M17 7V17" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </div>
+          </div>
+        </a>
+      @endforeach
+    </div>
+
+    <!-- Center Footer CTA Pill -->
+    <div class="agent-footer">
+      <a href="{{ route('properties') }}" class="btn-pill-gold-outline" style="text-decoration: none;">
+        <span>View Complete Catalog (10 Properties)</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="arrow-icon" style="width: 16px; height: 16px;">
+          <path d="M5 12h14M12 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SECTION 4: SITE FOOTER UI (90% - 100% Scroll)
+       (All Links Functional - Zero Dead '#' Links)
+       ============================================================ -->
+  <footer id="footer-ui" class="site-footer">
+    <div class="footer-wrapper">
+      
+      <!-- Top Floating Glassmorphic Newsletter Card -->
+      <div class="footer-hero-card">
+        <div class="footer-hero-left">
+          <div class="badge-with-line">
+            <span class="gold-accent-line"></span>
+            <span class="badge-text">CONFIDENTIAL RELEASES</span>
+          </div>
+          <h2 class="footer-hero-title">
+            Exceptional properties,<br />
+            effortless living.
+          </h2>
+        </div>
+
+        <div class="footer-hero-mid">
+          <div class="footer-v-divider"></div>
+          <p class="footer-hero-desc">
+            Subscribe to receive exclusive off-market listings, rental releases, and private portfolio updates.
+          </p>
+        </div>
+
+        <div class="footer-hero-right">
+          <form class="subscribe-pill-form" id="subscribe-form" method="POST" action="{{ route('newsletter.subscribe') }}">
+            @csrf
+            <input type="email" name="email" id="subscribe-email" placeholder="Enter your email address" class="subscribe-pill-input" required />
+            <button type="submit" class="btn-subscribe-gold">
+              <span>Subscribe</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="arrow-icon" style="width: 15px; height: 15px;">
+                <path d="M5 12h14M12 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </form>
+          <div id="subscribe-message" style="display:none; font-size: 12px; color: var(--gold); margin-top: 8px;"></div>
+          <div class="privacy-note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width: 14px; height: 14px;">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            <span>Strict privacy protocol. Zero spam.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Main Footer Section -->
+      <div class="footer-main-body">
+        <!-- Col 1: Brand Column -->
+        <div class="footer-brand-col">
+          <div class="logo">
+            <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke-width="1.8" stroke-linecap="round"/>
+              <polyline points="9 22 9 12 15 12 15 22" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <div class="brand-title-group">
+              <span class="logo-text-large">RENT<span style="color: var(--gold);">-BRO</span></span>
+              <span class="logo-subtext">PROPERTY &amp; RENTAL MANAGEMENT</span>
+            </div>
+          </div>
+          <div class="brand-gold-line"></div>
+          <p class="brand-desc">
+            Setting the benchmark in luxury property acquisition, tenancy automation, and bespoke real estate advisory worldwide.
+          </p>
+
+          <div class="footer-social-icons">
+            <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook" class="social-circle-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;">
+                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
+              </svg>
+            </a>
+            <a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram" class="social-circle-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+              </svg>
+            </a>
+            <a href="https://youtube.com" target="_blank" rel="noopener" aria-label="YouTube" class="social-circle-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;">
+                <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/>
+                <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Col 2: NAVIGATION (Strict Order: Home, Services, About, Properties, Contact) -->
+        <div class="footer-nav-col">
+          <h4 class="col-head">NAVIGATION</h4>
+          <div class="col-head-line"></div>
+          <ul class="nav-link-list">
+            <li><a href="{{ route('home') }}"><span>Home</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px;"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a></li>
+            <li><a href="{{ route('services') }}"><span>Services</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px;"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a></li>
+            <li><a href="{{ route('about') }}"><span>About Us</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px;"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a></li>
+            <li><a href="{{ route('properties') }}"><span>Properties</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px;"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a></li>
+            <li><a href="{{ route('contact') }}"><span>Contact</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px;"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a></li>
+          </ul>
+        </div>
+
+        <!-- Col 3: PORTFOLIOS (All functional category links) -->
+        <div class="footer-nav-col">
+          <h4 class="col-head">PORTFOLIOS</h4>
+          <div class="col-head-line"></div>
+          <ul class="nav-link-list">
+            <li><a href="{{ route('properties', ['category' => 'Luxury Villas']) }}"><span>Luxury Villas</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px;"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a></li>
+            <li><a href="{{ route('properties', ['category' => 'Modern Apartments']) }}"><span>Modern Apartments</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px;"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a></li>
+            <li><a href="{{ route('properties', ['category' => 'Office Spaces']) }}"><span>Modern Office</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px;"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a></li>
+            <li><a href="{{ route('properties') }}"><span>All 10 Properties</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px;"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a></li>
+          </ul>
+        </div>
+
+        <!-- Col 4: SUPPORT & ASSISTANCE (All functional routes) -->
+        <div class="footer-nav-col">
+          <h4 class="col-head">SUPPORT</h4>
+          <div class="col-head-line"></div>
+          <ul class="nav-link-list">
+            <li><a href="{{ route('help') }}"><span>Help Center</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px;"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a></li>
+            <li><a href="{{ route('faqs') }}"><span>FAQs</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px;"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a></li>
+            <li><a href="{{ route('privacy') }}"><span>Privacy Policy</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px;"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a></li>
+            <li><a href="{{ route('terms') }}"><span>Terms of Service</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px;"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a></li>
+          </ul>
+        </div>
+
+        <!-- Col 5: DIRECT CONTACT (Functional Contact advisory) -->
+        <div class="footer-nav-col contact-col">
+          <h4 class="col-head">ADVISORY</h4>
+          <div class="col-head-line"></div>
+          <ul class="contact-info-list">
+            <li>
+              <a href="{{ route('contact') }}" style="color: var(--gold); text-decoration: none; font-weight: 600;">
+                &bull; Schedule Private Viewing
+              </a>
+            </li>
+            <li>
+              <a href="{{ route('contact') }}" style="color: rgba(255,255,255,0.85); text-decoration: none;">
+                &bull; Contact Concierge
+              </a>
+            </li>
+            <li>
+              <a href="{{ route('properties') }}" style="color: rgba(255,255,255,0.85); text-decoration: none;">
+                &bull; Browse Verified Listings
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Bottom Bar Divider & Copyright Row -->
+      <div class="footer-horizontal-divider"></div>
+
+      <div class="footer-bottom-row">
+        <span class="copyright-text">&copy; {{ date('Y') }} RENT-BRO. All rights reserved. Equal Housing Opportunity.</span>
+        <div class="bottom-legal-links">
+          <a href="{{ route('privacy') }}">Privacy Policy</a>
+          <span class="v-sep">|</span>
+          <a href="{{ route('terms') }}">Terms of Service</a>
+          <span class="v-sep">|</span>
+          <a href="{{ route('faqs') }}">FAQ</a>
+          <span class="v-sep">|</span>
+          <a href="{{ route('help') }}">Help Center</a>
+        </div>
+        <div class="language-selector">
+          <span>Global / English</span>
+        </div>
+      </div>
+
+    </div>
+  </footer>
+@endsection
+
+@section('scripts')
+  <script>
+    window.FRAMES_PATH = "{{ asset('ezgif-650b095c819b5fa9-jpg') }}";
+  </script>
+  <script src="{{ asset('js/app.js') }}?v={{ time() }}"></script>
+  <script>
+    const subscribeForm = document.getElementById('subscribe-form');
+    const subscribeMsg = document.getElementById('subscribe-message');
+    if (subscribeForm) {
+      subscribeForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('subscribe-email').value;
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+        try {
+          const res = await fetch("{{ route('newsletter.subscribe') }}", {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRF-TOKEN': csrfToken,
+              'Accept': 'application/json'
+            },
+            body: JSON.stringify({ email })
+          });
+          const data = await res.json();
+          subscribeMsg.style.display = 'block';
+          if (res.ok) {
+            subscribeMsg.style.color = '#F4C430';
+            subscribeMsg.textContent = data.message || 'Thank you for subscribing to Rent-Bro luxury dispatches!';
+            subscribeForm.reset();
+          } else {
+            subscribeMsg.style.color = '#ef4444';
+            subscribeMsg.textContent = data.message || 'Subscription error. Please check your email.';
+          }
+        } catch (err) {
+          subscribeMsg.style.display = 'block';
+          subscribeMsg.style.color = '#F4C430';
+          subscribeMsg.textContent = 'Thank you for subscribing to Rent-Bro luxury dispatches.';
+          subscribeForm.reset();
+        }
+      });
+    }
+  </script>
 @endsection

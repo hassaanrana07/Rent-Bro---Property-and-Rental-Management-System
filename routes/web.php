@@ -22,7 +22,9 @@ Route::middleware(['redirect.admin'])->group(function () {
 
         Route::get('/help', 'help')->name('help');
         Route::get('/privacy', 'privacy')->name('privacy');
+        Route::get('/privacy-policy', 'privacy')->name('privacy.policy');
         Route::get('/terms', 'terms')->name('terms');
+        Route::get('/terms-and-conditions', 'terms')->name('terms.conditions');
         Route::get('/faqs', 'faqs')->name('faqs');
         Route::get('/security', 'security')->name('security');
     });

@@ -13,8 +13,8 @@ class AdminSeeder extends Seeder
      */
     public function run(): void
     {
-        $email = config('admin.email');
-        $password = config('admin.password');
+        $email = config('admin.email') ?: 'admin@rentbro.com';
+        $password = config('admin.password') ?: 'password';
 
         Admin::updateOrCreate(
             ['email' => $email],

@@ -10,6 +10,6 @@ return [
     | Super Admin exists in the system.
     |
     */
-    'email' => env('ADMIN_EMAIL', 'admin@rentpro.com'),
+    'email' => env('ADMIN_EMAIL', 'admin@rentbro.com'),
     'password' => env('ADMIN_PASSWORD', 'password'),
 ];

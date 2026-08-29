@@ -56,8 +56,8 @@ class PageController extends Controller
             ->selectRaw('category, count(*) as total')
             ->pluck('total', 'category');
 
-        // We might also want to fetch featured properties for the homepage
-        $featuredProperties = Property::with('units')->latest()->take(3)->get();
+        // Fetch exactly 4 featured properties for the homepage
+        $featuredProperties = Property::with('units')->latest()->take(4)->get();
         
         return view('home', compact('cms', 'featuredProperties', 'categoryCounts'));
     }
@@ -143,7 +143,7 @@ class PageController extends Controller
             });
         }
 
-        $properties = $query->with('units')->latest()->paginate(12)->withQueryString();
+        $properties = $query->with('units')->latest()->paginate(10)->withQueryString();
 
         return view('properties', compact('cms', 'properties'));
     }
