@@ -118,25 +118,28 @@ class SaleController extends Controller
                 ]);
             }
 
-            // Authoritatively record the payment in Payment History
-            $paymentAmount = $request->filled('payment_amount') ? (float) $request->payment_amount : (float) $sale->final_sale_price;
-            $paymentDate = $request->filled('payment_date') ? $request->payment_date : $sale->sale_date;
-            $paymentMethod = $request->payment_method ?: 'Bank Transfer';
-            $paymentStatus = $request->payment_status ?: 'Received';
-            $transactionId = $request->transaction_id ?: 'RCPT-'.date('Ymd').'-'.strtoupper(substr(uniqid(), -5));
+            // Record payment in Payment History ONLY IF payment_amount is explicitly provided and > 0
+            if ($request->filled('payment_amount') && (float) $request->payment_amount > 0) {
+                $paymentAmount = (float) $request->payment_amount;
+                $paymentDate = $request->filled('payment_date') ? $request->payment_date : $sale->sale_date;
+                $paymentMethod = $request->payment_method ?: 'Bank Transfer';
+                $paymentStatus = $request->payment_status ?: 'received';
+                $transactionId = $request->transaction_id ?: 'RCPT-'.date('Ymd').'-'.strtoupper(substr(uniqid(), -5));
 
-            $payment = Payment::create([
-                'sale_id' => $sale->id,
-                'property_id' => $property->id,
-                'received_by' => $sale->manager_id,
-                'payer_name' => $sale->buyer_name,
-                'amount' => $paymentAmount,
-                'payment_date' => $paymentDate,
-                'method' => $paymentMethod,
-                'status' => $paymentStatus,
-                'transaction_id' => $transactionId,
-                'notes' => 'Property Sale Settlement: '.$property->name.($request->notes ? ' — '.$request->notes : ''),
-            ]);
+                Payment::create([
+                    'sale_id' => $sale->id,
+                    'property_id' => $property->id,
+                    'received_by' => $sale->manager_id,
+                    'payer_name' => $sale->buyer_name,
+                    'amount' => $paymentAmount,
+                    'payment_date' => $paymentDate,
+                    'method' => $paymentMethod,
+                    'status' => $paymentStatus,
+                    'type' => 'sale',
+                    'transaction_id' => $transactionId,
+                    'notes' => 'Property Sale Settlement: '.$property->name.($request->notes ? ' — '.$request->notes : ''),
+                ]);
+            }
 
             AuditLog::record(
                 'sale_create',
@@ -147,7 +150,7 @@ class SaleController extends Controller
                 $sale->toArray()
             );
 
-            return redirect()->route('admin.sales.index')->with('success', 'Sale record created successfully for '.$property->name.' and payment settlement logged in Payment History.');
+            return redirect()->route('admin.sales.index')->with('success', 'Sale record created successfully for '.$property->name.'.');
         });
     }
 
@@ -207,17 +210,6 @@ class SaleController extends Controller
                 'buyer_phone' => $request->buyer_phone,
                 'notes' => $request->notes,
             ]);
-
-            // Synchronize associated payment amount if present
-            $payment = Payment::where('sale_id', $sale->id)->first();
-            if ($payment) {
-                $payment->update([
-                    'amount' => $sale->final_sale_price,
-                    'payment_date' => $sale->sale_date,
-                    'payer_name' => $sale->buyer_name,
-                    'received_by' => $sale->manager_id,
-                ]);
-            }
 
             // Optional new document upload (Stored in private isolated storage outside web root)
             if ($request->hasFile('document')) {
@@ -284,8 +276,9 @@ class SaleController extends Controller
 
     public function receipt(Sale $sale)
     {
-        $sale->load(['property', 'manager', 'payment']);
-        $payment = $sale->payment;
+        $sale->load(['property', 'manager', 'payments']);
+        $payment = $sale->payments()->where('status', 'received')->latest('payment_date')->latest('id')->first()
+            ?? $sale->payments()->latest('payment_date')->latest('id')->first();
 
         if (! $payment) {
             $payment = Payment::where('sale_id', $sale->id)->first()
@@ -293,18 +286,8 @@ class SaleController extends Controller
         }
 
         if (! $payment) {
-            $payment = Payment::create([
-                'sale_id' => $sale->id,
-                'property_id' => $sale->property_id,
-                'received_by' => $sale->manager_id,
-                'payer_name' => $sale->buyer_name,
-                'amount' => $sale->final_sale_price,
-                'payment_date' => $sale->sale_date,
-                'method' => 'Bank Transfer',
-                'status' => 'Received',
-                'transaction_id' => 'RCPT-'.date('Ymd', strtotime($sale->sale_date)).'-'.sprintf('%05d', $sale->id),
-                'notes' => 'Property Sale Settlement: '.($sale->property->name ?? 'Real Estate Asset'),
-            ]);
+            return redirect()->route('admin.sales.show', $sale->id)
+                ->with('info', 'No payments have been recorded for this sale deal yet. Please log a payment first to generate an official payment receipt.');
         }
 
         return redirect()->route('admin.payments.receipt', $payment->id);

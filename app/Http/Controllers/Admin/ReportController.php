@@ -34,26 +34,18 @@ class ReportController extends Controller
         $totalSaleRevenue = (float) $sales->sum('final_sale_price');
         $averageSalePrice = $totalSalesCount > 0 ? ($totalSaleRevenue / $totalSalesCount) : 0.0;
 
-        // Calculate settled vs outstanding amounts
-        $totalAmountCollected = (float) Payment::whereNotNull('sale_id')->where('status', 'Received')->sum('amount');
-        if ($totalAmountCollected === 0.0) {
-            // Fallback to payments attached to sales
-            $totalAmountCollected = (float) $sales->flatMap->payments->where('status', 'Received')->sum('amount');
-        }
+        // Calculate settled vs outstanding amounts authoritatively via Sale accessors
+        $totalAmountCollected = (float) $sales->sum(fn ($s) => $s->total_paid);
         $totalOutstandingAmount = max(0.0, $totalSaleRevenue - $totalAmountCollected);
 
-        // Completed sales (where total paid >= sale price or marked received)
-        $completedSalesCount = $sales->filter(function ($s) {
-            $paid = (float) $s->payments->where('status', 'Received')->sum('amount');
-
-            return $paid >= (float) $s->final_sale_price;
-        })->count();
+        // Completed sales (where total paid >= sale price)
+        $completedSalesCount = $sales->filter(fn ($s) => $s->is_fully_paid)->count();
 
         // Revenue by Property
         $propertyRevenue = $sales->groupBy('property_id')->map(function ($group) {
             $prop = $group->first()->property;
             $revenue = (float) $group->sum('final_sale_price');
-            $collected = (float) $group->flatMap->payments->where('status', 'Received')->sum('amount');
+            $collected = (float) $group->sum(fn ($s) => $s->total_paid);
             $outstanding = max(0.0, $revenue - $collected);
 
             return [
@@ -233,11 +225,8 @@ class ReportController extends Controller
             ];
 
             $rows = $sales->map(function ($s) {
-                $paid = (float) $s->payments->where('status', 'Received')->sum('amount');
-                if ($paid === 0.0 && $s->payment) {
-                    $paid = (float) $s->payment->amount;
-                }
-                $balance = max(0.0, (float) $s->final_sale_price - $paid);
+                $paid = (float) $s->total_paid;
+                $balance = (float) $s->outstanding_balance;
 
                 return [
                     '#SALE-'.sprintf('%04d', $s->id),

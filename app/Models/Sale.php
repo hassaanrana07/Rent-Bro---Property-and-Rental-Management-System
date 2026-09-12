@@ -69,6 +69,50 @@ class Sale extends Model
         return $sign.' PKR '.number_format(abs($diff));
     }
 
+    /**
+     * Authoritative total cleared payments linked to this sale
+     */
+    public function getTotalPaidAttribute(): float
+    {
+        if ($this->relationLoaded('payments')) {
+            return (float) $this->payments->where('status', 'received')->sum('amount');
+        }
+
+        return (float) $this->payments()->where('status', 'received')->sum('amount');
+    }
+
+    /**
+     * Authoritative remaining outstanding balance
+     */
+    public function getOutstandingBalanceAttribute(): float
+    {
+        return max(0.0, (float) $this->final_sale_price - $this->total_paid);
+    }
+
+    public function getIsFullyPaidAttribute(): bool
+    {
+        return $this->outstanding_balance <= 0.0 && $this->total_paid > 0.0;
+    }
+
+    public function getPaymentProgressPercentageAttribute(): float
+    {
+        if ((float) $this->final_sale_price <= 0.0) {
+            return 0.0;
+        }
+
+        return min(100.0, round(($this->total_paid / (float) $this->final_sale_price) * 100, 1));
+    }
+
+    public function getFormattedTotalPaidAttribute(): string
+    {
+        return 'PKR '.number_format($this->total_paid);
+    }
+
+    public function getFormattedOutstandingBalanceAttribute(): string
+    {
+        return 'PKR '.number_format($this->outstanding_balance);
+    }
+
     public function documents(): MorphMany
     {
         return $this->morphMany(Document::class, 'documentable');

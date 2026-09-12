@@ -20,6 +20,8 @@ class DatabaseSeeder extends Seeder
             PropertySeeder::class,
             TenantSeeder::class,
             AdminSeeder::class,
+            ExpenseSeeder::class,
+            InquirySeeder::class,
             CMSSeeder::class,
             ComprehensiveCMSSeeder::class,
         ]);

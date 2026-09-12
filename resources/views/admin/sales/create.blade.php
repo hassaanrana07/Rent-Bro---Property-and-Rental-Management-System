@@ -121,10 +121,10 @@
 
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 18px;">
                     <div>
-                        <label class="form-label">Amount Paid (PKR) *</label>
-                        <input type="number" step="0.01" min="0" name="payment_amount" id="paymentAmountInput" class="admin-input" placeholder="e.g. 18500000" value="{{ old('payment_amount') }}">
+                        <label class="form-label">Initial Payment Collected (PKR) <span style="font-weight: normal; color: var(--text-muted);">(Optional)</span></label>
+                        <input type="number" step="0.01" min="0" name="payment_amount" id="paymentAmountInput" class="admin-input" placeholder="e.g. 5000000 (Leave empty if 0 collected)" value="{{ old('payment_amount') }}">
                         <span style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px; display: block;">
-                            Amount received towards this sale. Defaults to full agreed sale price.
+                            Enter initial down payment or token collected now. Leave empty if no payment has been received yet (sale will record 0 collected with full amount outstanding).
                         </span>
                     </div>
 
@@ -260,31 +260,12 @@
                         finalPriceInput.value = price;
                     }
 
-                    const paymentAmountInput = document.getElementById('paymentAmountInput');
-                    if (paymentAmountInput && !paymentAmountInput.value && finalPriceInput.value) {
-                        paymentAmountInput.value = finalPriceInput.value;
-                    }
-
                     if (managerId && managerSelect && !managerSelect.value) {
                         managerSelect.value = managerId;
                     }
                 } else {
                     previewCard.style.display = 'none';
                 }
-            }
-
-            const paymentAmountInput = document.getElementById('paymentAmountInput');
-            finalPriceInput.addEventListener('input', function() {
-                if (paymentAmountInput && (!paymentAmountInput.value || paymentAmountInput.dataset.autoFilled === 'true')) {
-                    paymentAmountInput.value = this.value;
-                    paymentAmountInput.dataset.autoFilled = 'true';
-                }
-            });
-
-            if (paymentAmountInput) {
-                paymentAmountInput.addEventListener('input', function() {
-                    this.dataset.autoFilled = 'false';
-                });
             }
 
             select.addEventListener('change', updatePreview);

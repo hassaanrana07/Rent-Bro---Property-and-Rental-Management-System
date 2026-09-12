@@ -77,7 +77,7 @@ class SaleReceiptTest extends TestCase
             'amount' => 10000000,
             'method' => 'Raast Instant / Online Gateway',
             'transaction_id' => 'TXN-SALE-2026-TEST1',
-            'status' => 'Received',
+            'status' => 'received',
         ]);
 
         // Verify payment appears on Payment History page

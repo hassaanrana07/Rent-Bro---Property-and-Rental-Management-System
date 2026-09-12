@@ -12,6 +12,7 @@ class Payment extends Model
         'received_by',
         'payer_name',
         'lease_id',
+        'type',
         'amount',
         'payment_date',
         'method',
@@ -24,6 +25,41 @@ class Payment extends Model
         'amount' => 'decimal:2',
         'payment_date' => 'date',
     ];
+
+    /**
+     * Canonical status normalization (enforce lowercase: received, pending, failed, cancelled)
+     */
+    public function setStatusAttribute($value): void
+    {
+        $normalized = strtolower(trim((string) $value));
+        if ($normalized === 'paid') {
+            $normalized = 'received';
+        }
+        $this->attributes['status'] = $normalized;
+    }
+
+    /**
+     * Canonical type normalization (sale, rent, lease, token, security_deposit, other)
+     */
+    public function setTypeAttribute($value): void
+    {
+        $this->attributes['type'] = strtolower(trim((string) $value)) ?: 'other';
+    }
+
+    public function scopeReceived($query)
+    {
+        return $query->where('status', 'received');
+    }
+
+    public function scopePending($query)
+    {
+        return $query->where('status', 'pending');
+    }
+
+    public function scopeOfType($query, string $type)
+    {
+        return $query->where('type', strtolower($type));
+    }
 
     public function sale()
     {
@@ -48,5 +84,17 @@ class Payment extends Model
     public function getFormattedAmountAttribute(): string
     {
         return 'PKR '.number_format($this->amount);
+    }
+
+    public function getFormattedTypeAttribute(): string
+    {
+        return match ($this->type) {
+            'sale' => 'Property Sale',
+            'rent' => 'Rental Inflow',
+            'lease' => 'Lease Contract',
+            'token' => 'Token Deposit (Biyana)',
+            'security_deposit' => 'Security Deposit',
+            default => 'Payment Voucher',
+        };
     }
 }

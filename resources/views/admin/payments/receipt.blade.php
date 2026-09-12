@@ -733,10 +733,22 @@
                         <span class="lbl">Total Agreed Price:</span>
                         <span class="val">PKR {{ number_format($saleAmount, 2) }}</span>
                     </div>
+                    @if(isset($previousPayments) && $previousPayments > 0)
+                        <div class="settlement-item">
+                            <span class="lbl">Previous Payments:</span>
+                            <span class="val">PKR {{ number_format($previousPayments, 2) }}</span>
+                        </div>
+                    @endif
                     <div class="settlement-item">
-                        <span class="lbl">Total Cleared Payment:</span>
+                        <span class="lbl">Amount Paid:</span>
                         <span class="val" style="color: #15803D;">PKR {{ number_format($amountPaid, 2) }}</span>
                     </div>
+                    @if(isset($totalPaidToDate) && ($previousPayments ?? 0) > 0)
+                        <div class="settlement-item">
+                            <span class="lbl">Total Paid to Date:</span>
+                            <span class="val" style="color: #15803D; font-weight: 700;">PKR {{ number_format($totalPaidToDate, 2) }}</span>
+                        </div>
+                    @endif
                     <div class="settlement-item">
                         <span class="lbl">Remaining Balance:</span>
                         <span class="val" style="color: {{ $remainingBalance > 0 ? '#B45309' : '#15803D' }};">

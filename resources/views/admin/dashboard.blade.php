@@ -4,6 +4,26 @@
 @section('header', 'Executive Portfolio & Analytics')
 
 @section('content')
+    <style>
+        .stats-grid-6 {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 16px;
+        }
+        .stats-grid-8 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+        @media (max-width: 1400px) {
+            .stats-grid-6 { grid-template-columns: repeat(3, 1fr) !important; }
+            .stats-grid-8 { grid-template-columns: repeat(2, 1fr) !important; }
+        }
+        @media (max-width: 768px) {
+            .stats-grid-6, .stats-grid-8 { grid-template-columns: 1fr !important; }
+        }
+    </style>
+
     <!-- Dashboard Header Controls & Date Filters -->
     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 25px;">
         <div>
@@ -50,7 +70,7 @@
             </a>
         </div>
 
-        <div class="stats-grid-5" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px;">
+        <div class="stats-grid-6" style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px;">
             <!-- 1. Total Properties -->
             <div class="stat-card" style="margin: 0;">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
@@ -110,11 +130,23 @@
                 <div class="stat-value" style="color: #818cf8;">{{ $stats['under_lease_properties'] }}</div>
                 <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 5px;">Active Contracted Leases</div>
             </div>
+
+            <!-- 6. Sold Properties -->
+            <div class="stat-card" style="margin: 0;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                    <div class="stat-label">COMPLETED SALES</div>
+                    <div style="background: rgba(244, 196, 48, 0.15); border-radius: 9px; padding: 7px; color: var(--primary);">
+                        <i data-lucide="badge-check" style="width: 18px; height: 18px;"></i>
+                    </div>
+                </div>
+                <div class="stat-value" style="color: var(--primary);">{{ $stats['sold_properties'] }}</div>
+                <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 5px;">Sold Portfolio Units</div>
+            </div>
         </div>
     </div>
 
     <!-- ========================================================================= -->
-    <!-- ROW 2: SECTION 2 — FINANCIAL & BUSINESS PERFORMANCE (6 KPI CARDS)        -->
+    <!-- ROW 2: SECTION 2 — FINANCIAL & COMMERCIAL PERFORMANCE (8 KPI CARDS)       -->
     <!-- ========================================================================= -->
     <div style="margin-bottom: 30px;">
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
@@ -130,20 +162,20 @@
             </a>
         </div>
 
-        <div class="stats-grid-6" style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px;">
-            <!-- 6. Sold Properties -->
+        <div class="stats-grid-8" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;">
+            <!-- 1. Sales Revenue Received -->
             <div class="stat-card" style="margin: 0;">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
-                    <div class="stat-label">SOLD PROPERTIES</div>
+                    <div class="stat-label">SALES REVENUE (REALIZED)</div>
                     <div style="background: rgba(244, 196, 48, 0.15); border-radius: 9px; padding: 7px; color: var(--primary);">
-                        <i data-lucide="badge-check" style="width: 18px; height: 18px;"></i>
+                        <i data-lucide="badge-dollar-sign" style="width: 18px; height: 18px;"></i>
                     </div>
                 </div>
-                <div class="stat-value" style="color: var(--primary);">{{ $stats['sold_properties'] }}</div>
-                <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 5px;">Completed Closings</div>
+                <div class="stat-value" style="color: var(--primary); font-size: clamp(14px, 1.1vw, 18px);">{{ $stats['formatted_sales_revenue'] }}</div>
+                <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 5px;">Actual Cash From Sales</div>
             </div>
 
-            <!-- 7. Rent Collected -->
+            <!-- 2. Rent Collected -->
             <div class="stat-card" style="margin: 0;">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
                     <div class="stat-label">RENT COLLECTED</div>
@@ -151,11 +183,11 @@
                         <i data-lucide="wallet" style="width: 18px; height: 18px;"></i>
                     </div>
                 </div>
-                <div class="stat-value" style="color: #22c55e; font-size: clamp(14.5px, 1.15vw, 19px);">{{ $stats['formatted_rent_collected'] }}</div>
+                <div class="stat-value" style="color: #22c55e; font-size: clamp(14px, 1.1vw, 18px);">{{ $stats['formatted_rent_collected'] }}</div>
                 <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 5px;">Rental Inflow</div>
             </div>
 
-            <!-- 8. Lease Payments -->
+            <!-- 3. Lease Payments -->
             <div class="stat-card" style="margin: 0;">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
                     <div class="stat-label">LEASE PAYMENTS</div>
@@ -163,23 +195,23 @@
                         <i data-lucide="receipt" style="width: 18px; height: 18px;"></i>
                     </div>
                 </div>
-                <div class="stat-value" style="color: #38bdf8; font-size: clamp(14.5px, 1.15vw, 19px);">{{ $stats['formatted_lease_payments'] }}</div>
+                <div class="stat-value" style="color: #38bdf8; font-size: clamp(14px, 1.1vw, 18px);">{{ $stats['formatted_lease_payments'] }}</div>
                 <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 5px;">Long-term Lease Receipts</div>
             </div>
 
-            <!-- 9. Total Revenue -->
+            <!-- 4. Total Revenue -->
             <div class="stat-card" style="margin: 0;">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
-                    <div class="stat-label">TOTAL REVENUE</div>
+                    <div class="stat-label">TOTAL REALIZED REVENUE</div>
                     <div style="background: rgba(244, 196, 48, 0.15); border-radius: 9px; padding: 7px; color: var(--primary);">
                         <i data-lucide="shield-check" style="width: 18px; height: 18px;"></i>
                     </div>
                 </div>
-                <div class="stat-value" style="color: var(--primary); font-size: clamp(14.5px, 1.15vw, 19px);">{{ $stats['formatted_total_revenue'] }}</div>
+                <div class="stat-value" style="color: var(--primary); font-size: clamp(14px, 1.1vw, 18px);">{{ $stats['formatted_total_revenue'] }}</div>
                 <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 5px;">Sales + Rent + Lease</div>
             </div>
 
-            <!-- 10. Total Expenses -->
+            <!-- 5. Total Expenses -->
             <div class="stat-card" style="margin: 0;">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
                     <div class="stat-label">TOTAL EXPENSES</div>
@@ -187,22 +219,46 @@
                         <i data-lucide="arrow-down-right" style="width: 18px; height: 18px;"></i>
                     </div>
                 </div>
-                <div class="stat-value" style="color: #fb7185; font-size: clamp(14.5px, 1.15vw, 19px);">{{ $stats['formatted_total_expenses'] }}</div>
+                <div class="stat-value" style="color: #fb7185; font-size: clamp(14px, 1.1vw, 18px);">{{ $stats['formatted_total_expenses'] }}</div>
                 <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 5px;">
                     <a href="{{ route('admin.expenses.index') }}" style="color: var(--text-muted); text-decoration: underline;">Operating Overhead</a>
                 </div>
             </div>
 
-            <!-- 11. Net Profit -->
+            <!-- 6. Net Profit -->
             <div class="stat-card" style="margin: 0;">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
-                    <div class="stat-label">NET PROFIT</div>
+                    <div class="stat-label">NET PROFIT / LOSS</div>
                     <div style="background: rgba(34, 197, 94, 0.15); border-radius: 9px; padding: 7px; color: #22c55e;">
                         <i data-lucide="trending-up" style="width: 18px; height: 18px;"></i>
                     </div>
                 </div>
-                <div class="stat-value" style="color: {{ $stats['net_profit'] >= 0 ? '#22c55e' : '#fb7185' }}; font-size: clamp(14.5px, 1.15vw, 19px);">{{ $stats['formatted_net_profit'] }}</div>
+                <div class="stat-value" style="color: {{ $stats['net_profit'] >= 0 ? '#22c55e' : '#fb7185' }}; font-size: clamp(14px, 1.1vw, 18px);">{{ $stats['formatted_net_profit'] }}</div>
                 <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 5px;">Revenue &minus; Expenses</div>
+            </div>
+
+            <!-- 7. Outstanding Sales Balance -->
+            <div class="stat-card" style="margin: 0;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                    <div class="stat-label">OUTSTANDING SALES BALANCE</div>
+                    <div style="background: rgba(239, 68, 68, 0.15); border-radius: 9px; padding: 7px; color: #ef4444;">
+                        <i data-lucide="clock" style="width: 18px; height: 18px;"></i>
+                    </div>
+                </div>
+                <div class="stat-value" style="color: #ef4444; font-size: clamp(14px, 1.1vw, 18px);">{{ $stats['formatted_outstanding_sales_balance'] }}</div>
+                <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 5px;">Unsettled Agreed Deals</div>
+            </div>
+
+            <!-- 8. Pending Payments -->
+            <div class="stat-card" style="margin: 0;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                    <div class="stat-label">PENDING PAYMENTS</div>
+                    <div style="background: rgba(245, 158, 11, 0.15); border-radius: 9px; padding: 7px; color: #f59e0b;">
+                        <i data-lucide="alert-circle" style="width: 18px; height: 18px;"></i>
+                    </div>
+                </div>
+                <div class="stat-value" style="color: #f59e0b; font-size: clamp(14px, 1.1vw, 18px);">{{ $stats['formatted_pending_payments'] }}</div>
+                <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 5px;">Awaiting Bank Clearance</div>
             </div>
         </div>
     </div>

@@ -19,18 +19,23 @@ class PaymentController extends Controller
         return view('admin.payments.index', compact('payments'));
     }
 
-    public function create()
+    public function create(Request $request)
     {
+        $selectedPropertyId = $request->query('property_id');
+        $selectedSaleId = $request->query('sale_id');
         $properties = Property::orderBy('name')->get();
+        $sales = Sale::with('property')->latest('sale_date')->get();
         $teamMembers = User::where('status', 'active')->orderBy('name')->get();
 
-        return view('admin.payments.create', compact('properties', 'teamMembers'));
+        return view('admin.payments.create', compact('properties', 'teamMembers', 'sales', 'selectedPropertyId', 'selectedSaleId'));
     }
 
     public function store(Request $request)
     {
         $request->validate([
             'property_id' => 'required|exists:properties,id',
+            'sale_id' => 'nullable|exists:sales,id',
+            'type' => 'nullable|string|in:sale,rent,lease,token,security_deposit,other',
             'received_by' => 'nullable|exists:users,id',
             'payer_name' => 'required|string|max:255',
             'amount' => 'required|numeric|min:0|max:999999999999.99',
@@ -43,6 +48,8 @@ class PaymentController extends Controller
 
         $data = $request->only([
             'property_id',
+            'sale_id',
+            'type',
             'received_by',
             'payer_name',
             'amount',
@@ -52,6 +59,21 @@ class PaymentController extends Controller
             'transaction_id',
             'notes',
         ]);
+
+        // Auto-infer type if not explicitly provided
+        if (empty($data['type'])) {
+            if (! empty($data['sale_id'])) {
+                $data['type'] = 'sale';
+            } else {
+                $property = Property::find($data['property_id']);
+                $data['type'] = match (strtolower($property?->type ?? '')) {
+                    'buy', 'sale' => 'sale',
+                    'rent' => 'rent',
+                    'lease' => 'lease',
+                    default => 'other',
+                };
+            }
+        }
 
         // Auto-generate official transaction reference if empty
         if (empty($data['transaction_id'])) {
@@ -75,15 +97,18 @@ class PaymentController extends Controller
     public function edit(Payment $payment)
     {
         $properties = Property::orderBy('name')->get();
+        $sales = Sale::with('property')->latest('sale_date')->get();
         $teamMembers = User::where('status', 'active')->orderBy('name')->get();
 
-        return view('admin.payments.edit', compact('payment', 'properties', 'teamMembers'));
+        return view('admin.payments.edit', compact('payment', 'properties', 'sales', 'teamMembers'));
     }
 
     public function update(Request $request, Payment $payment)
     {
         $request->validate([
             'property_id' => 'required|exists:properties,id',
+            'sale_id' => 'nullable|exists:sales,id',
+            'type' => 'nullable|string|in:sale,rent,lease,token,security_deposit,other',
             'received_by' => 'nullable|exists:users,id',
             'payer_name' => 'required|string|max:255',
             'amount' => 'required|numeric|min:0|max:999999999999.99',
@@ -97,6 +122,8 @@ class PaymentController extends Controller
         $oldData = $payment->toArray();
         $payment->update($request->only([
             'property_id',
+            'sale_id',
+            'type',
             'received_by',
             'payer_name',
             'amount',
@@ -162,7 +189,27 @@ class PaymentController extends Controller
         // Authoritative financial calculations
         $saleAmount = $sale ? (float) $sale->final_sale_price : (float) $payment->amount;
         $amountPaid = (float) $payment->amount;
-        $remainingBalance = $sale ? max(0, $saleAmount - $amountPaid) : 0.0;
+
+        $previousPayments = 0.0;
+        $totalPaidToDate = $amountPaid;
+        $remainingBalance = 0.0;
+
+        if ($sale) {
+            $previousPayments = (float) Payment::where('sale_id', $sale->id)
+                ->whereIn('status', ['received', 'paid'])
+                ->where(function ($q) use ($payment) {
+                    $q->where('payment_date', '<', $payment->payment_date)
+                        ->orWhere(function ($sub) use ($payment) {
+                            $sub->where('payment_date', '=', $payment->payment_date)
+                                ->where('id', '<', $payment->id);
+                        });
+                })
+                ->sum('amount');
+
+            $isReceived = in_array(strtolower((string) $payment->status), ['received', 'paid']);
+            $totalPaidToDate = $previousPayments + ($isReceived ? $amountPaid : 0.0);
+            $remainingBalance = max(0.0, $saleAmount - $totalPaidToDate);
+        }
 
         $receiptNumber = $payment->transaction_id ?: 'RCPT-'.sprintf('%06d', $payment->id);
         $propertyName = $property?->name ?? 'Real Estate Asset';
@@ -174,7 +221,7 @@ class PaymentController extends Controller
         $cleanReceiptNo = preg_replace('/\s+/', ' ', trim($cleanReceiptNo));
 
         if (strtolower((string) request('format')) === 'csv') {
-            $headers = ['Receipt #', 'Property Name', 'Buyer / Payer Name', 'Buyer Email', 'Buyer Phone', 'Sale Price (PKR)', 'Amount Paid (PKR)', 'Remaining Balance (PKR)', 'Payment Method', 'Payment Status', 'Payment Date', 'Settlement Officer', 'Notes'];
+            $headers = ['Receipt #', 'Property Name', 'Buyer / Payer Name', 'Buyer Email', 'Buyer Phone', 'Sale Price (PKR)', 'Previous Paid (PKR)', 'Amount Paid (PKR)', 'Total Paid to Date (PKR)', 'Remaining Balance (PKR)', 'Payment Method', 'Payment Status', 'Payment Date', 'Settlement Officer', 'Notes'];
             $rows = [[
                 $receiptNumber,
                 $propertyName,
@@ -182,7 +229,9 @@ class PaymentController extends Controller
                 $buyerEmail ?: '-',
                 $buyerPhone ?: '-',
                 number_format($saleAmount, 2, '.', ''),
+                number_format($previousPayments, 2, '.', ''),
                 number_format($amountPaid, 2, '.', ''),
+                number_format($totalPaidToDate, 2, '.', ''),
                 number_format($remainingBalance, 2, '.', ''),
                 $payment->method,
                 $payment->status,
@@ -206,6 +255,8 @@ class PaymentController extends Controller
             'buyerPhone',
             'saleAmount',
             'amountPaid',
+            'previousPayments',
+            'totalPaidToDate',
             'remainingBalance',
             'receiptNumber',
             'pdfFilename'
@@ -253,7 +304,28 @@ class PaymentController extends Controller
 
             $saleAmount = $sale ? (float) $sale->final_sale_price : (float) $payment->amount;
             $amountPaid = (float) $payment->amount;
-            $remainingBalance = $sale ? max(0, $saleAmount - $amountPaid) : 0.0;
+
+            $previousPayments = 0.0;
+            $totalPaidToDate = $amountPaid;
+            $remainingBalance = 0.0;
+
+            if ($sale) {
+                $previousPayments = (float) Payment::where('sale_id', $sale->id)
+                    ->whereIn('status', ['received', 'paid'])
+                    ->where(function ($q) use ($payment) {
+                        $q->where('payment_date', '<', $payment->payment_date)
+                            ->orWhere(function ($sub) use ($payment) {
+                                $sub->where('payment_date', '=', $payment->payment_date)
+                                    ->where('id', '<', $payment->id);
+                            });
+                    })
+                    ->sum('amount');
+
+                $isReceived = in_array(strtolower((string) $payment->status), ['received', 'paid']);
+                $totalPaidToDate = $previousPayments + ($isReceived ? $amountPaid : 0.0);
+                $remainingBalance = max(0.0, $saleAmount - $totalPaidToDate);
+            }
+
             $receiptNumber = $payment->transaction_id ?: 'RCPT-'.sprintf('%06d', $payment->id);
 
             return [
@@ -266,6 +338,8 @@ class PaymentController extends Controller
                 'buyerPhone' => $buyerPhone,
                 'saleAmount' => $saleAmount,
                 'amountPaid' => $amountPaid,
+                'previousPayments' => $previousPayments,
+                'totalPaidToDate' => $totalPaidToDate,
                 'remainingBalance' => $remainingBalance,
                 'receiptNumber' => $receiptNumber,
             ];

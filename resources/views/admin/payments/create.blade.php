@@ -27,7 +27,7 @@
                     <select name="property_id" required class="admin-input">
                         <option value="">Select Property</option>
                         @foreach($properties as $prop)
-                            <option value="{{ $prop->id }}" {{ old('property_id') == $prop->id ? 'selected' : '' }}>
+                            <option value="{{ $prop->id }}" {{ (old('property_id', $selectedPropertyId ?? '') == $prop->id) ? 'selected' : '' }}>
                                 {{ $prop->name }} ({{ $prop->city }}) — {{ $prop->formatted_price }}
                             </option>
                         @endforeach
@@ -40,6 +40,32 @@
                         @foreach($teamMembers as $tm)
                             <option value="{{ $tm->id }}" {{ old('received_by') == $tm->id ? 'selected' : '' }}>
                                 {{ $tm->name }} ({{ $tm->role->name ?? 'Staff' }})
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+
+            <!-- Payment Category & Linked Sale Deal -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 22px;">
+                <div>
+                    <label class="form-label">Payment Category *</label>
+                    <select name="type" required class="admin-input">
+                        <option value="sale" {{ old('type', (request('sale_id') ? 'sale' : '')) == 'sale' ? 'selected' : '' }}>Property Sale Settlement</option>
+                        <option value="rent" {{ old('type') == 'rent' ? 'selected' : '' }}>Rent Collection</option>
+                        <option value="lease" {{ old('type') == 'lease' ? 'selected' : '' }}>Long-term Lease Payment</option>
+                        <option value="token" {{ old('type') == 'token' ? 'selected' : '' }}>Token / Booking Advance</option>
+                        <option value="security_deposit" {{ old('type') == 'security_deposit' ? 'selected' : '' }}>Security Deposit</option>
+                        <option value="other" {{ old('type') == 'other' ? 'selected' : '' }}>Other Inflow</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label">Linked Sale Deal (Optional)</label>
+                    <select name="sale_id" class="admin-input">
+                        <option value="">No Linked Sale Deal (General Inflow)</option>
+                        @foreach($sales as $s)
+                            <option value="{{ $s->id }}" {{ (old('sale_id', $selectedSaleId ?? '') == $s->id) ? 'selected' : '' }}>
+                                #SALE-{{ sprintf('%04d', $s->id) }} &bull; {{ $s->buyer_name }} &bull; {{ $s->property?->name ?? 'Property' }} (PKR {{ number_format($s->final_sale_price) }})
                             </option>
                         @endforeach
                     </select>
@@ -76,8 +102,10 @@
                 <div>
                     <label class="form-label">Transaction Status *</label>
                     <select name="status" required class="admin-input">
-                        <option value="Received" {{ old('status') == 'Received' ? 'selected' : '' }}>Received / Cleared</option>
-                        <option value="Pending" {{ old('status') == 'Pending' ? 'selected' : '' }}>Pending Clearance</option>
+                        <option value="received" {{ in_array(strtolower(old('status', 'received')), ['received', 'paid']) ? 'selected' : '' }}>Received / Cleared</option>
+                        <option value="pending" {{ strtolower(old('status')) == 'pending' ? 'selected' : '' }}>Pending Clearance</option>
+                        <option value="failed" {{ strtolower(old('status')) == 'failed' ? 'selected' : '' }}>Failed</option>
+                        <option value="cancelled" {{ strtolower(old('status')) == 'cancelled' ? 'selected' : '' }}>Cancelled</option>
                     </select>
                 </div>
             </div>

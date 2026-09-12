@@ -175,7 +175,7 @@ class StrictInputValidationTest extends TestCase
         $this->assertDatabaseHas('payments', [
             'payer_name' => 'Legitimate Payer',
             'amount' => 500000,
-            'status' => 'Received',
+            'status' => 'received',
         ]);
     }
 
