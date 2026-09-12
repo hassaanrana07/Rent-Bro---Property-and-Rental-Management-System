@@ -10,11 +10,11 @@ class Tenant extends Model
         'user_id',
         'emergency_contact',
         'documents',
-        'status'
+        'status',
     ];
 
     protected $casts = [
-        'documents' => 'array'
+        'documents' => 'array',
     ];
 
     public function user()

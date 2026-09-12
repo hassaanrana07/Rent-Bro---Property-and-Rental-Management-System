@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ContactMessage;
 use Illuminate\Http\Request;
 
 class ContactMessageController extends Controller
@@ -12,7 +13,8 @@ class ContactMessageController extends Controller
      */
     public function index()
     {
-        $messages = \App\Models\ContactMessage::latest()->paginate(15);
+        $messages = ContactMessage::latest()->paginate(15);
+
         return view('admin.messages.index', compact('messages'));
     }
 
@@ -21,7 +23,7 @@ class ContactMessageController extends Controller
      */
     public function show(string $id)
     {
-        $message = \App\Models\ContactMessage::findOrFail($id);
+        $message = ContactMessage::findOrFail($id);
 
         // Mark as read if it is new
         if ($message->status == 'new') {
@@ -36,8 +38,12 @@ class ContactMessageController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        $message = \App\Models\ContactMessage::findOrFail($id);
-        $message->update(['status' => $request->status]);
+        $validated = $request->validate([
+            'status' => 'required|string|in:new,read,replied,archived',
+        ]);
+
+        $message = ContactMessage::findOrFail($id);
+        $message->update(['status' => $validated['status']]);
 
         return back()->with('success', 'Message status updated.');
     }
@@ -47,7 +53,8 @@ class ContactMessageController extends Controller
      */
     public function destroy(string $id)
     {
-        \App\Models\ContactMessage::findOrFail($id)->delete();
+        ContactMessage::findOrFail($id)->delete();
+
         return redirect()->route('admin.messages.index')->with('success', 'Message deleted successfully.');
     }
 }

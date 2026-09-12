@@ -14,7 +14,7 @@ class Lease extends Model
         'monthly_rent',
         'deposit_amount',
         'status',
-        'agreement_path'
+        'agreement_path',
     ];
 
     public function unit()

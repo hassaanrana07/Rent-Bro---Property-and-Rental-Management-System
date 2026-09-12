@@ -15,7 +15,7 @@ class Unit extends Model
         'bathrooms',
         'sqft',
         'marla',
-        'status'
+        'status',
     ];
 
     public function property()

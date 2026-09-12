@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Model;
 
 class PasswordResetPin extends Model
 {
@@ -29,6 +29,6 @@ class PasswordResetPin extends Model
      */
     public function isValid(string $pin): bool
     {
-        return !$this->isExpired() && $this->pin === $pin;
+        return ! $this->isExpired() && $this->pin === $pin;
     }
 }

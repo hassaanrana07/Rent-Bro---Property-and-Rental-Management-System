@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Services\AuthRateLimiter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -16,8 +17,8 @@ class LoginController extends Controller
     public function login(Request $request)
     {
         $input = $request->validate([
-            'login' => 'required|string',
-            'password' => 'required',
+            'login' => 'required|string|max:255',
+            'password' => 'required|string|max:255',
         ]);
 
         $fieldType = filter_var($request->login, FILTER_VALIDATE_EMAIL) ? 'email' : 'phone';
@@ -28,8 +29,26 @@ class LoginController extends Controller
         ];
 
         if (Auth::guard('web')->attempt($credentials, $request->filled('remember'))) {
+            app(AuthRateLimiter::class)->clearRequest($request);
+
+            if ($request->wantsJson() || $request->is('api/*')) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Login successful',
+                    'user' => Auth::guard('web')->user(),
+                ]);
+            }
+
             $request->session()->regenerate();
+
             return redirect()->route('home');
+        }
+
+        if ($request->wantsJson() || $request->is('api/*')) {
+            return response()->json([
+                'success' => false,
+                'message' => 'The provided credentials do not match our records.',
+            ], 401);
         }
 
         return back()->withErrors([
@@ -41,6 +60,7 @@ class LoginController extends Controller
     {
         Auth::guard('web')->logout();
         $request->session()->regenerateToken();
+
         return redirect()->route('home');
     }
 }

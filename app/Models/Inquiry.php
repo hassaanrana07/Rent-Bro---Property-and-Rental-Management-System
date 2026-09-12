@@ -13,7 +13,7 @@ class Inquiry extends Model
         'email',
         'phone',
         'message',
-        'status'
+        'status',
     ];
 
     public function property()

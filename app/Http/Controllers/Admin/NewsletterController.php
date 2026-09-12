@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Models\NewsletterSubscriber;
 
 class NewsletterController extends Controller
 {
@@ -12,7 +12,8 @@ class NewsletterController extends Controller
      */
     public function index()
     {
-        $subscribers = \App\Models\NewsletterSubscriber::latest()->paginate(20);
+        $subscribers = NewsletterSubscriber::latest()->paginate(20);
+
         return view('admin.newsletter.index', compact('subscribers'));
     }
 
@@ -21,7 +22,8 @@ class NewsletterController extends Controller
      */
     public function destroy(string $id)
     {
-        \App\Models\NewsletterSubscriber::findOrFail($id)->delete();
+        NewsletterSubscriber::findOrFail($id)->delete();
+
         return back()->with('success', 'Subscriber removed successfully.');
     }
 }

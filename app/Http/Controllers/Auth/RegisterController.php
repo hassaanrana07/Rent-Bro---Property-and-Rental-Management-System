@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use App\Models\Role;
+use App\Models\User;
+use App\Services\AuthRateLimiter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Facades\Auth;
 
 class RegisterController extends Controller
 {
@@ -19,15 +19,17 @@ class RegisterController extends Controller
 
     public function register(Request $request)
     {
-        $this->validator($request->all())->validate();
+        $validated = $this->validator($request->all())->validate();
 
-        $user = $this->create($request->all());
+        $user = $this->create($validated);
+
+        app(AuthRateLimiter::class)->clearRequest($request);
 
         if ($request->wantsJson()) {
             return response()->json([
-                'success' => true, 
+                'success' => true,
                 'message' => 'Your account has been successfully created',
-                'redirect' => route('login')
+                'redirect' => route('login'),
             ], 201);
         }
 
@@ -38,9 +40,9 @@ class RegisterController extends Controller
     {
         return Validator::make($data, [
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-            'phone' => ['required', 'string', 'max:20', 'unique:users'],
-            'password' => ['required', 'string', 'min:8'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'phone' => ['required', 'string', 'max:25', 'unique:users,phone', 'regex:/^[\+0-9\s\-\(\)]+$/'],
+            'password' => ['required', 'string', 'min:8', 'max:255'],
         ]);
     }
 

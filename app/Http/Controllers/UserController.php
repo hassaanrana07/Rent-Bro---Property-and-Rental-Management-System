@@ -2,12 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use App\Models\User;
-use App\Models\Tenant;
 use App\Models\Inquiry;
 use App\Models\Purchase;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class UserController extends Controller
 {
@@ -48,7 +46,7 @@ class UserController extends Controller
     public function downloadSummary($id = null)
     {
         $user = Auth::guard('web')->user();
-        
+
         if ($id) {
             $purchase = Purchase::where('user_id', $user->id)->where('id', $id)->with('property')->firstOrFail();
             $properties = collect([$purchase->property]);
@@ -64,6 +62,7 @@ class UserController extends Controller
     public function edit()
     {
         $user = Auth::guard('web')->user();
+
         return view('user.edit', compact('user'));
     }
 
@@ -72,8 +71,8 @@ class UserController extends Controller
         $user = Auth::guard('web')->user();
 
         $request->validate([
-            'name' => 'required|string|max:255',
-            'phone' => 'nullable|string|max:20',
+            'name' => ['required', 'string', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:25', 'regex:/^[\+0-9\s\-\(\)]+$/'],
         ]);
 
         $user->update([

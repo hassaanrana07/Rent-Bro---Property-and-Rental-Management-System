@@ -52,12 +52,12 @@
 
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
                 <div>
-                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">Monthly Rent (₹)</label>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">Monthly Rent (PKR)</label>
                     <input type="number" name="monthly_rent" class="admin-input" required
                         value="{{ $lease->monthly_rent }}">
                 </div>
                 <div>
-                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">Deposit Amount (₹)</label>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">Deposit Amount (PKR)</label>
                     <input type="number" name="deposit_amount" class="admin-input" required
                         value="{{ $lease->deposit_amount }}">
                 </div>

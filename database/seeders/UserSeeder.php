@@ -18,12 +18,14 @@ class UserSeeder extends Seeder
         $managerRole = Role::where('slug', 'manager')->first();
         $tenantRole = Role::where('slug', 'tenant')->first();
 
+        $defaultPassword = config('admin.default_seeder_password', 'password');
+
         // Admin
         User::firstOrCreate(
             ['email' => 'admin@rentbro.com'],
             [
                 'name' => 'System Admin',
-                'password' => Hash::make('password'),
+                'password' => Hash::make($defaultPassword),
                 'role_id' => $adminRole->id,
                 'phone' => '+923001234567',
                 'status' => 'active',
@@ -35,7 +37,7 @@ class UserSeeder extends Seeder
             ['email' => 'manager@rentbro.com'],
             [
                 'name' => 'Ali Khan',
-                'password' => Hash::make('password'),
+                'password' => Hash::make($defaultPassword),
                 'role_id' => $managerRole->id,
                 'phone' => '+923007654321',
                 'status' => 'active',
@@ -47,7 +49,7 @@ class UserSeeder extends Seeder
             ['email' => 'tenant@rentbro.com'],
             [
                 'name' => 'Sara Ahmed',
-                'password' => Hash::make('password'),
+                'password' => Hash::make($defaultPassword),
                 'role_id' => $tenantRole->id,
                 'phone' => '+923119876543',
                 'status' => 'active',

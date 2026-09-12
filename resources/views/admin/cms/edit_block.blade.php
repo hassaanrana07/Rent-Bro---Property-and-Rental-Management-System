@@ -9,7 +9,7 @@
         <div class="admin-card">
             <div
                 style="padding: 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
-                <h3 style="margin: 0;">Edit Content</h3>
+                <h3 style="margin: 0; color: var(--text-primary);">Edit Content</h3>
                 <a href="{{ route('admin.cms.edit_section', $block->content_section_id) }}" class="btn-action">
                     <i data-lucide="arrow-left"></i> Back to Section
                 </a>
@@ -19,48 +19,63 @@
                 @csrf
                 @method('PUT')
 
-                <div style="margin-bottom: 20px;">
-                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">Title</label>
-                    <input type="text" name="title" value="{{ $block->title }}" class="admin-input" id="blockTitle"
-                        onkeyup="updatePreview()">
-                    <small style="color: var(--gray);">Main heading for this content block</small>
-                </div>
+                @php
+                    $isFaq = str_contains($block->section?->section_key ?? '', 'faqs');
+                    $isTerms = str_contains($block->section?->section_key ?? '', 'terms');
+                @endphp
 
                 <div style="margin-bottom: 20px;">
-                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">Subtitle / Icon Name</label>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--text-primary);">
+                        @if($isFaq) FAQ Question @elseif($isTerms) Clause Heading &amp; Number @else Title @endif
+                    </label>
+                    <input type="text" name="title" value="{{ $block->title }}" class="admin-input" id="blockTitle"
+                        onkeyup="updatePreview()">
+                    <small style="color: var(--text-muted);">
+                        @if($isFaq) The question that will appear on the accordion header. @elseif($isTerms) e.g., '1. Introduction & Acceptance' @else Main heading for this content block @endif
+                    </small>
+                </div>
+
+                @if(!$isFaq && !$isTerms)
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--text-primary);">Subtitle / Icon Name</label>
                     <input type="text" name="subtitle" value="{{ $block->subtitle }}" class="admin-input" id="blockSubtitle"
                         onkeyup="updatePreview()">
-                    <small style="color: var(--gray);">For features, use Lucide icon name (e.g., 'shield-check'). <a
+                    <small style="color: var(--text-muted);">For features, use Lucide icon name (e.g., 'shield-check'). <a
                             href="https://lucide.dev/icons/" target="_blank" style="color: var(--primary);">Browse
                             icons</a></small>
                 </div>
+                @endif
 
                 <div style="margin-bottom: 20px;">
-                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">Content / Description</label>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--text-primary);">
+                        @if($isFaq) FAQ Answer @elseif($isTerms) Full Clause Legal Text @else Content / Description @endif
+                    </label>
                     <textarea name="content" rows="6" class="admin-input" id="blockContent"
                         onkeyup="updatePreview()">{{ $block->content }}</textarea>
-                    <small style="color: var(--gray);">Main text content for this block</small>
+                    <small style="color: var(--text-muted);">
+                        @if($isFaq) The detailed answer displayed when the FAQ item is expanded. @elseif($isTerms) The full text of this legal section. @else Main text content for this block @endif
+                    </small>
                 </div>
 
                 <div style="margin-bottom: 20px;">
-                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">Image</label>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--text-primary);">Image</label>
 
                     <!-- URL Input -->
                     <div style="margin-bottom: 10px;">
-                        <span style="font-size: 13px; color: var(--gray);">Image URL (Optional)</span>
+                        <span style="font-size: 13px; color: var(--text-muted);">Image URL (Optional)</span>
                         <input type="text" name="image" value="{{ $block->image }}" class="admin-input" id="blockImage"
                             onkeyup="updatePreview()" placeholder="https://...">
                     </div>
 
                     <!-- File Input -->
                     <div style="margin-bottom: 10px;">
-                        <span style="font-size: 13px; color: var(--gray);">OR Upload Image</span>
+                        <span style="font-size: 13px; color: var(--text-muted);">OR Upload Image</span>
                         <input type="file" name="image_file" class="admin-input" accept="image/*">
                     </div>
 
                     @if($block->image)
                         <div style="margin-top: 10px;">
-                            <p style="margin: 0 0 5px 0; font-size: 12px; color: var(--gray);">Current Image:</p>
+                            <p style="margin: 0 0 5px 0; font-size: 12px; color: var(--text-muted);">Current Image:</p>
                             <img src="{{ $block->image }}"
                                 style="max-height: 150px; border-radius: 8px; border: 1px solid var(--border);"
                                 id="imagePreviewCurrent">
@@ -69,14 +84,14 @@
                 </div>
 
                 <div style="margin-bottom: 20px;">
-                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">Link / Button URL</label>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--text-primary);">Link / Button URL</label>
                     <input type="text" name="link" value="{{ $block->link }}" class="admin-input" id="blockLink">
-                    <small style="color: var(--gray);">Optional link for this block (e.g., /properties or
+                    <small style="color: var(--text-muted);">Optional link for this block (e.g., /properties or
                         https://example.com)</small>
                 </div>
 
                 <div style="margin-bottom: 20px;">
-                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">Visibility</label>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--text-primary);">Visibility</label>
                     <select name="is_visible" class="admin-input" id="blockVisible" onchange="updatePreview()">
                         <option value="1" {{ $block->is_visible ? 'selected' : '' }}>Visible (Show on website)</option>
                         <option value="0" {{ !$block->is_visible ? 'selected' : '' }}>Hidden (Draft mode)</option>
@@ -89,48 +104,47 @@
                         Save Changes
                     </button>
                     <a href="{{ route('admin.cms.edit_section', $block->content_section_id) }}" class="btn"
-                        style="background: #f0f0f0; color: #333;">
+                        style="background: rgba(255,255,255,0.06); color: var(--text-primary); border: 1px solid var(--border);">
                         Cancel
                     </a>
                 </div>
             </form>
         </div>
 
-        <!-- Live Preview -->
+        <!-- Live Preview (Theme-integrated, No white background) -->
         <div class="admin-card" style="position: sticky; top: 100px;">
             <div
-                style="padding: 24px; border-bottom: 1px solid var(--border); background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);">
-                <h3 style="margin: 0;">
-                    <i data-lucide="eye"
-                        style="width: 20px; height: 20px; display: inline-block; vertical-align: middle;"></i>
+                style="padding: 24px; border-bottom: 1px solid var(--border); background: rgba(255,255,255,0.02);">
+                <h3 style="margin: 0; color: var(--text-primary); display: flex; align-items: center; gap: 8px;">
+                    <i data-lucide="eye" style="width: 20px; height: 20px; color: var(--primary);"></i>
                     Live Preview
                 </h3>
-                <p style="margin: 5px 0 0 0; color: var(--gray); font-size: 14px;">See how your content will appear</p>
+                <p style="margin: 5px 0 0 0; color: var(--text-muted); font-size: 13.5px;">Real-time rendering of content styling</p>
             </div>
-            <div style="padding: 30px; background: #f8f9fa;">
+            <div style="padding: 24px;">
                 <div id="livePreview"
-                    style="background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+                    style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); padding: 24px; border-radius: 14px;">
                     <!-- Preview will be rendered here -->
                     <div id="previewImage" style="margin-bottom: 20px; display: none;">
-                        <img src="" style="width: 100%; height: 200px; object-fit: cover; border-radius: 12px;"
+                        <img src="" style="width: 100%; height: 200px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border);"
                             id="previewImageTag">
                     </div>
                     <div id="previewIcon" style="margin-bottom: 15px; display: none;">
-                        <i id="previewIconTag" style="width: 48px; height: 48px; color: var(--primary);"></i>
+                        <i id="previewIconTag" style="width: 44px; height: 44px; color: var(--primary);"></i>
                     </div>
                     <h3 id="previewTitle"
-                        style="margin: 0 0 10px 0; font-size: 22px; font-weight: 700; color: var(--dark);">
+                        style="margin: 0 0 8px 0; font-size: 20px; font-weight: 700; color: var(--text-primary);">
                         {{ $block->title ?: 'Block Title' }}
                     </h3>
                     <p id="previewSubtitle"
-                        style="margin: 0 0 15px 0; color: var(--gray); font-size: 14px; font-weight: 600;">
+                        style="margin: 0 0 12px 0; color: var(--primary); font-size: 13.5px; font-weight: 600;">
                         {{ $block->subtitle }}
                     </p>
-                    <p id="previewContent" style="margin: 0; color: #666; line-height: 1.6;">
+                    <p id="previewContent" style="margin: 0; color: var(--text-muted); line-height: 1.6; font-size: 14px;">
                         {{ $block->content ?: 'Content will appear here...' }}
                     </p>
                     <div id="previewStatus"
-                        style="margin-top: 20px; padding: 12px; border-radius: 8px; font-size: 13px; font-weight: 600;">
+                        style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 12px;">
                         <span class="badge badge-{{ $block->is_visible ? 'success' : 'danger' }}" id="statusBadge">
                             {{ $block->is_visible ? 'VISIBLE' : 'HIDDEN' }}
                         </span>

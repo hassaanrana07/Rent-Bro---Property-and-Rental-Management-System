@@ -5,35 +5,51 @@
 @section('body-class', 'about-page')
 
 @section('content')
-  <!-- About Hero Section -->
-  <section class="about-hero" style="padding-top: 150px; padding-bottom: 70px;">
-    <div class="about-hero-content" style="max-width: 900px; margin: 0 auto; text-align: center; padding: 0 30px;">
-      <div class="subtitle-badge" style="justify-content: center; margin-bottom: 12px;">
+  <!-- About Hero Section: Open Architectural Layout with Full-Bleed Imagery -->
+  <section class="about-hero" style="position: relative; min-height: 520px; padding: 180px 30px 100px 30px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; background: linear-gradient(180deg, rgba(4,7,14,0.85) 0%, rgba(4,7,14,0.68) 50%, #05070c 100%), url('{{ asset('images/property_modern.png') }}') center/cover no-repeat; border-bottom: 1px solid rgba(255,255,255,0.1);">
+    <div style="max-width: 1060px; margin: 0 auto; position: relative; z-index: 2;">
+      <div class="subtitle-badge" style="justify-content: center; margin-bottom: 16px;">
         <span class="gold-accent-line"></span>
-        <span class="badge-text">OUR ORIGIN &amp; ARCHITECTURAL VISION</span>
+        <span class="badge-text" style="letter-spacing: 0.25em;">OUR ORIGIN &amp; ARCHITECTURAL VISION</span>
       </div>
-      <h1 class="about-hero-title" style="font-size: clamp(40px, 5.5vw, 64px); font-weight: 600; color: #ffffff; margin-bottom: 20px; line-height: 1.15;">
-        Redefining Modern Real Estate &amp; Digital Tenancy
+      <h1 class="about-hero-title" style="font-family: var(--font-serif); font-size: clamp(38px, 5.5vw, 68px); font-weight: 600; color: #ffffff; margin-bottom: 22px; line-height: 1.15; text-shadow: 0 4px 20px rgba(0,0,0,0.8);">
+        {{ $cms['about_hero']->title ?? 'Redefining Modern Real Estate & Digital Tenancy' }}
       </h1>
-      <p class="about-hero-desc" style="font-size: 16px; color: rgba(255,255,255,0.75); line-height: 1.8; max-width: 750px; margin: 0 auto;">
-        Rent-Bro was conceived to eliminate friction, opaque fees, and paper bureaucracy from the luxury property ecosystem. By uniting legal title verification with cryptographic digital leasing, we deliver effortless tenancy for owners and residents alike.
+      <p class="about-hero-desc" style="font-size: clamp(16px, 1.8vw, 18px); color: rgba(255,255,255,0.85); line-height: 1.8; max-width: 820px; margin: 0 auto 30px auto; text-shadow: 0 2px 10px rgba(0,0,0,0.7);">
+        {{ $cms['about_hero']->subtitle ?? 'Rent-Bro was conceived to eliminate friction, opaque fees, and paper bureaucracy from the luxury property ecosystem. By uniting municipal legal title verification with cryptographic digital leasing, we deliver effortless tenancy for discerning owners and residents worldwide.' }}
       </p>
+
+      <!-- Trust Credentials Bar -->
+      <div style="display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 14px; margin-top: 10px;">
+        <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.16); backdrop-filter: blur(12px); border-radius: 999px; padding: 8px 18px; font-size: 13px; color: #ffffff; display: inline-flex; align-items: center; gap: 8px;">
+          <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--gold);"></span>
+          <span>Zero Brokerage Guaranteed</span>
+        </div>
+        <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.16); backdrop-filter: blur(12px); border-radius: 999px; padding: 8px 18px; font-size: 13px; color: #ffffff; display: inline-flex; align-items: center; gap: 8px;">
+          <span style="width: 8px; height: 8px; border-radius: 50%; background: #22c55e;"></span>
+          <span>100% Certified Legal Titles</span>
+        </div>
+        <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.16); backdrop-filter: blur(12px); border-radius: 999px; padding: 8px 18px; font-size: 13px; color: #ffffff; display: inline-flex; align-items: center; gap: 8px;">
+          <span style="width: 8px; height: 8px; border-radius: 50%; background: #38bdf8;"></span>
+          <span>Bank-Grade Escrow Ledgers</span>
+        </div>
+      </div>
     </div>
   </section>
 
   <!-- Detailed Company Heritage & Origin Story -->
-  <section style="max-width: 1240px; margin: 0 auto 90px auto; padding: 0 30px;">
-    <div style="display: grid; grid-template-columns: 1.1fr 1fr; gap: 50px; align-items: center; background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%), rgba(10,16,28,0.6); border: 1px solid rgba(255,255,255,0.16); border-radius: 30px; padding: 50px; box-shadow: 0 20px 50px rgba(0,0,0,0.5);">
+  <section style="max-width: 1240px; margin: 90px auto; padding: 0 30px;">
+    <div class="narrative-grid" style="background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%), rgba(10,16,28,0.6); border: 1px solid rgba(255,255,255,0.16); border-radius: 30px; padding: 50px; box-shadow: 0 20px 50px rgba(0,0,0,0.5);">
       <div>
         <div class="subtitle-badge" style="margin-bottom: 10px;">
           <span class="gold-accent-line"></span>
           <span class="badge-text">THE RENT-BRO NARRATIVE</span>
         </div>
         <h2 style="font-family: var(--font-serif); font-size: clamp(30px, 3.5vw, 42px); color: #ffffff; margin-bottom: 20px; line-height: 1.25;">
-          Bridging Architectural Grandeur with Frictionless Technology
+          {{ $cms['about_narrative']->title ?? 'Bridging Architectural Grandeur with Frictionless Technology' }}
         </h2>
         <p style="color: rgba(255,255,255,0.8); font-size: 15px; line-height: 1.8; margin-bottom: 18px;">
-          For decades, high-net-worth individuals, corporate expats, and property investors have navigated a fragmented marketplace riddled with exorbitant brokerage fees, unverified property documents, and sluggish manual lease cycles.
+          {{ $cms['about_narrative']->subtitle ?? 'For decades, high-net-worth individuals, corporate expats, and property investors have navigated a fragmented marketplace riddled with exorbitant brokerage fees, unverified property documents, and sluggish manual lease cycles.' }}
         </p>
         <p style="color: rgba(255,255,255,0.8); font-size: 15px; line-height: 1.8; margin-bottom: 18px;">
           Rent-Bro was established as a premier digital property and rental management ecosystem. What began as a curated private registry of prime properties in major financial hubs has developed into an integrated platform overseeing verified estates, digital lease issuance, automated escrow collections, and 24/7 concierge operations.
@@ -67,38 +83,50 @@
         </h2>
       </div>
 
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 36px; align-items: stretch;">
         
-        <div class="pillar-card" style="padding: 38px 30px;">
-          <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.2em; color: var(--gold); margin-bottom: 12px;">DIRECT &amp; TRANSPARENT</div>
-          <h3 style="font-family: var(--font-serif); font-size: 24px; color: #ffffff; margin-bottom: 12px;">Zero Brokerage</h3>
-          <p style="color: rgba(255,255,255,0.75); font-size: 14.5px; line-height: 1.7;">
-            We eliminate commission brokers. Tenants contract directly with verified estate managers, saving hundreds of thousands in unnecessary transaction fees.
-          </p>
+        <div style="border-left: 2px solid var(--gold); padding-left: 24px; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div style="font-family: var(--font-serif); font-size: 38px; font-weight: 700; color: var(--gold); margin-bottom: 6px; line-height: 1;">01</div>
+            <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.2em; color: rgba(255,255,255,0.6); margin-bottom: 8px; text-transform: uppercase;">Direct &amp; Transparent</div>
+            <h3 style="font-family: var(--font-serif); font-size: 26px; color: #ffffff; margin-bottom: 12px;">Zero Brokerage</h3>
+            <p style="color: rgba(255,255,255,0.75); font-size: 14.5px; line-height: 1.7; margin: 0;">
+              We eliminate commission brokers. Tenants contract directly with verified estate managers, saving hundreds of thousands in unnecessary middleman transaction fees.
+            </p>
+          </div>
         </div>
 
-        <div class="pillar-card" style="padding: 38px 30px;">
-          <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.2em; color: var(--gold); margin-bottom: 12px;">INSTITUTIONAL RIGOR</div>
-          <h3 style="font-family: var(--font-serif); font-size: 24px; color: #ffffff; margin-bottom: 12px;">Title Certification</h3>
-          <p style="color: rgba(255,255,255,0.75); font-size: 14.5px; line-height: 1.7;">
-            Every single property listed on Rent-Bro is audited against municipal land records and property tax registers to ensure 100% dispute-free occupancy.
-          </p>
+        <div style="border-left: 2px solid var(--gold); padding-left: 24px; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div style="font-family: var(--font-serif); font-size: 38px; font-weight: 700; color: var(--gold); margin-bottom: 6px; line-height: 1;">02</div>
+            <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.2em; color: rgba(255,255,255,0.6); margin-bottom: 8px; text-transform: uppercase;">Institutional Rigor</div>
+            <h3 style="font-family: var(--font-serif); font-size: 26px; color: #ffffff; margin-bottom: 12px;">Title Certification</h3>
+            <p style="color: rgba(255,255,255,0.75); font-size: 14.5px; line-height: 1.7; margin: 0;">
+              Every single property listed on RentBro is audited against municipal land records and property tax registers to ensure 100% dispute-free occupancy.
+            </p>
+          </div>
         </div>
 
-        <div class="pillar-card" style="padding: 38px 30px;">
-          <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.2em; color: var(--gold); margin-bottom: 12px;">FRICTIONLESS LEASING</div>
-          <h3 style="font-family: var(--font-serif); font-size: 24px; color: #ffffff; margin-bottom: 12px;">Instant Digital Agreements</h3>
-          <p style="color: rgba(255,255,255,0.75); font-size: 14.5px; line-height: 1.7;">
-            Digital leases signed biometrically, automated rent escrow dispatch, and instant security deposits managed with bank-grade encryption protocols.
-          </p>
+        <div style="border-left: 2px solid var(--gold); padding-left: 24px; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div style="font-family: var(--font-serif); font-size: 38px; font-weight: 700; color: var(--gold); margin-bottom: 6px; line-height: 1;">03</div>
+            <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.2em; color: rgba(255,255,255,0.6); margin-bottom: 8px; text-transform: uppercase;">Frictionless Leasing</div>
+            <h3 style="font-family: var(--font-serif); font-size: 26px; color: #ffffff; margin-bottom: 12px;">Digital Agreements</h3>
+            <p style="color: rgba(255,255,255,0.75); font-size: 14.5px; line-height: 1.7; margin: 0;">
+              Digital leases signed securely, automated rent escrow dispatch, and instant security deposits managed with bank-grade encryption protocols.
+            </p>
+          </div>
         </div>
 
-        <div class="pillar-card" style="padding: 38px 30px;">
-          <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.2em; color: var(--gold); margin-bottom: 12px;">24/7 CONCIERGE CARE</div>
-          <h3 style="font-family: var(--font-serif); font-size: 24px; color: #ffffff; margin-bottom: 12px;">Automated Maintenance</h3>
-          <p style="color: rgba(255,255,255,0.75); font-size: 14.5px; line-height: 1.7;">
-            Rapid emergency response with pre-screened master tradesmen. Instant quotation approval, photographic milestone verification, and transparent debit ledgers.
-          </p>
+        <div style="border-left: 2px solid var(--gold); padding-left: 24px; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div style="font-family: var(--font-serif); font-size: 38px; font-weight: 700; color: var(--gold); margin-bottom: 6px; line-height: 1;">04</div>
+            <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.2em; color: rgba(255,255,255,0.6); margin-bottom: 8px; text-transform: uppercase;">24/7 Concierge Care</div>
+            <h3 style="font-family: var(--font-serif); font-size: 26px; color: #ffffff; margin-bottom: 12px;">Automated Facility</h3>
+            <p style="color: rgba(255,255,255,0.75); font-size: 14.5px; line-height: 1.7; margin: 0;">
+              Rapid emergency response with pre-screened master tradesmen. Instant quotation approval, photographic milestone verification, and transparent accounting.
+            </p>
+          </div>
         </div>
 
       </div>
@@ -120,10 +148,10 @@
       </p>
     </div>
 
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 30px;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; align-items: stretch;">
       
       <!-- Leader 1: CEO -->
-      <div class="pillar-card" style="padding: 36px 28px; text-align: center; display: flex; flex-direction: column; align-items: center;">
+      <div class="pillar-card" style="text-align: center; align-items: center;">
         <div style="width: 72px; height: 72px; border-radius: 50%; background: rgba(244,196,48,0.12); border: 2px solid var(--gold); display: flex; align-items: center; justify-content: center; margin-bottom: 20px; color: var(--gold);">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width: 32px; height: 32px;">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
@@ -133,13 +161,13 @@
         <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.2em; color: var(--gold); margin-bottom: 8px;">EXECUTIVE STRATEGY</div>
         <h3 style="font-family: var(--font-serif); font-size: 22px; color: #ffffff; margin-bottom: 6px;">Chief Executive Officer</h3>
         <p style="color: rgba(255,255,255,0.65); font-size: 13px; margin-bottom: 16px;">Founding Partner &bull; Corporate Vision</p>
-        <p style="color: rgba(255,255,255,0.75); font-size: 13.5px; line-height: 1.6;">
+        <p style="color: rgba(255,255,255,0.75); font-size: 13.5px; line-height: 1.6; margin: 0;">
           Leads firm-wide strategic expansion, institutional landlord syndication, and sovereign wealth portfolio advisory.
         </p>
       </div>
 
       <!-- Leader 2: President / Operations -->
-      <div class="pillar-card" style="padding: 36px 28px; text-align: center; display: flex; flex-direction: column; align-items: center;">
+      <div class="pillar-card" style="text-align: center; align-items: center;">
         <div style="width: 72px; height: 72px; border-radius: 50%; background: rgba(244,196,48,0.12); border: 2px solid var(--gold); display: flex; align-items: center; justify-content: center; margin-bottom: 20px; color: var(--gold);">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width: 32px; height: 32px;">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
@@ -148,13 +176,13 @@
         <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.2em; color: var(--gold); margin-bottom: 8px;">ASSET GOVERNANCE</div>
         <h3 style="font-family: var(--font-serif); font-size: 22px; color: #ffffff; margin-bottom: 6px;">President &amp; COO</h3>
         <p style="color: rgba(255,255,255,0.65); font-size: 13px; margin-bottom: 16px;">Real Estate Operations &bull; Legal Oversight</p>
-        <p style="color: rgba(255,255,255,0.75); font-size: 13.5px; line-height: 1.6;">
+        <p style="color: rgba(255,255,255,0.75); font-size: 13.5px; line-height: 1.6; margin: 0;">
           Directs municipal legal compliance, title audit protocols, dispute resolutions, and regional property operations.
         </p>
       </div>
 
       <!-- Leader 3: CTO -->
-      <div class="pillar-card" style="padding: 36px 28px; text-align: center; display: flex; flex-direction: column; align-items: center;">
+      <div class="pillar-card" style="text-align: center; align-items: center;">
         <div style="width: 72px; height: 72px; border-radius: 50%; background: rgba(244,196,48,0.12); border: 2px solid var(--gold); display: flex; align-items: center; justify-content: center; margin-bottom: 20px; color: var(--gold);">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width: 32px; height: 32px;">
             <polyline points="16 18 22 12 16 6"/>
@@ -164,13 +192,13 @@
         <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.2em; color: var(--gold); margin-bottom: 8px;">TECHNOLOGY &amp; FINTECH</div>
         <h3 style="font-family: var(--font-serif); font-size: 22px; color: #ffffff; margin-bottom: 6px;">Chief Technology Officer</h3>
         <p style="color: rgba(255,255,255,0.65); font-size: 13px; margin-bottom: 16px;">Smart Contracts &bull; Digital Infrastructure</p>
-        <p style="color: rgba(255,255,255,0.75); font-size: 13.5px; line-height: 1.6;">
+        <p style="color: rgba(255,255,255,0.75); font-size: 13.5px; line-height: 1.6; margin: 0;">
           Oversees algorithmic pricing models, automated escrow security, biometric signing systems, and API architectures.
         </p>
       </div>
 
       <!-- Leader 4: Head of Marketing & Private Client Advisory -->
-      <div class="pillar-card" style="padding: 36px 28px; text-align: center; display: flex; flex-direction: column; align-items: center;">
+      <div class="pillar-card" style="text-align: center; align-items: center;">
         <div style="width: 72px; height: 72px; border-radius: 50%; background: rgba(244,196,48,0.12); border: 2px solid var(--gold); display: flex; align-items: center; justify-content: center; margin-bottom: 20px; color: var(--gold);">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width: 32px; height: 32px;">
             <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
@@ -179,7 +207,7 @@
         <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.2em; color: var(--gold); margin-bottom: 8px;">PRIVATE CLIENT ADVISORY</div>
         <h3 style="font-family: var(--font-serif); font-size: 22px; color: #ffffff; margin-bottom: 6px;">Director of Acquisitions</h3>
         <p style="color: rgba(255,255,255,0.65); font-size: 13px; margin-bottom: 16px;">Luxury Portfolio Relations &bull; VIP Services</p>
-        <p style="color: rgba(255,255,255,0.75); font-size: 13.5px; line-height: 1.6;">
+        <p style="color: rgba(255,255,255,0.75); font-size: 13.5px; line-height: 1.6; margin: 0;">
           Coordinates off-market acquisitions, diplomatic missions, executive relocations, and bespoke resident concierges.
         </p>
       </div>

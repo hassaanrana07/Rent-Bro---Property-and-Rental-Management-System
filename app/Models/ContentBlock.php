@@ -15,7 +15,7 @@ class ContentBlock extends Model
         'image',
         'link',
         'order',
-        'is_visible'
+        'is_visible',
     ];
 
     public function section(): BelongsTo

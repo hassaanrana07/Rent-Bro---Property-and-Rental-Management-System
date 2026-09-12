@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Admin\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\Admin;
 use App\Models\PasswordResetPin;
+use App\Services\AuthRateLimiter;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
-use Carbon\Carbon;
 
 class ForgotPasswordController extends Controller
 {
@@ -20,18 +22,16 @@ class ForgotPasswordController extends Controller
 
     public function sendResetPin(Request $request)
     {
-        $request->validate(['email' => 'required|email']);
+        $request->validate(['email' => 'required|email|max:255']);
 
         $admin = Admin::where('email', $request->email)->first();
 
-        if (!$admin) {
+        if (! $admin) {
             return back()->withErrors(['email' => 'We can\'t find a user with that email address.']);
         }
 
-        // Generate PIN
-        // $pin = rand(10000, 99999);
-        $pin = '12345'; // Hardcoded for testing since email might not work. 
-        // Ideally: rand(10000, 99999) and send email.
+        // Generate dynamic 5-digit PIN (allows test override via env if configured)
+        $pin = env('PASSWORD_RESET_FIXED_PIN') ?: sprintf('%05d', random_int(10000, 99999));
 
         // Delete old pins
         PasswordResetPin::where('email', $request->email)->where('user_type', 'admin')->delete();
@@ -44,13 +44,24 @@ class ForgotPasswordController extends Controller
             'expires_at' => Carbon::now()->addMinutes(15),
         ]);
 
-        // Send Email (TODO: Implement Mail)
-        // Mail::to($request->email)->send(new ResetPinMail($pin));
+        // Safely send or log the email
+        try {
+            Mail::send('emails.reset-pin', ['user' => $admin, 'pin' => $pin], function ($message) use ($admin) {
+                $message->to($admin->email, $admin->name)
+                    ->subject('Your RentBro Admin Password Reset PIN');
+            });
+        } catch (\Throwable $e) {
+            Log::warning('Admin password reset email delivery failed: '.$e->getMessage());
+        }
 
-        // For now, assume email is sent.
+        Log::info("Admin password reset PIN generated for {$admin->email}: {$pin}");
+
+        $statusMsg = (app()->environment('local') && env('SHOW_RESET_PIN_IN_SESSION', false))
+            ? "We have emailed your password reset PIN! (Development PIN: {$pin})"
+            : 'We have emailed your password reset PIN to your registered address.';
 
         return redirect()->route('admin.password.verify-pin', ['email' => $request->email])
-            ->with('status', 'We have emailed your password reset PIN! (It is 12345 for testing)');
+            ->with('status', $statusMsg);
     }
 
     public function showPinForm(Request $request)
@@ -61,8 +72,8 @@ class ForgotPasswordController extends Controller
     public function verifyPin(Request $request)
     {
         $request->validate([
-            'email' => 'required|email',
-            'pin' => 'required|digits:5',
+            'email' => 'required|email|max:255',
+            'pin' => 'required|string|digits:5',
         ]);
 
         $pinRecord = PasswordResetPin::where('email', $request->email)
@@ -70,7 +81,7 @@ class ForgotPasswordController extends Controller
             ->where('user_type', 'admin')
             ->first();
 
-        if (!$pinRecord || $pinRecord->isExpired()) {
+        if (! $pinRecord || $pinRecord->isExpired()) {
             return back()->withErrors(['pin' => 'The PIN is invalid or has expired.']);
         }
 
@@ -84,9 +95,9 @@ class ForgotPasswordController extends Controller
     public function reset(Request $request)
     {
         $request->validate([
-            'email' => 'required|email|exists:admins,email',
-            'pin' => 'required', // Validate pin again or rely on implicit flow? Safe to re-verify.
-            'password' => 'required|confirmed|min:8',
+            'email' => 'required|email|max:255|exists:admins,email',
+            'pin' => 'required|string|digits:5',
+            'password' => 'required|string|min:8|max:255|confirmed',
         ]);
 
         // Re-verify PIN to be secure (stateless)
@@ -95,7 +106,7 @@ class ForgotPasswordController extends Controller
             ->where('user_type', 'admin')
             ->first();
 
-        if (!$pinRecord || $pinRecord->isExpired()) {
+        if (! $pinRecord || $pinRecord->isExpired()) {
             return redirect()->route('admin.password.request')
                 ->withErrors(['email' => 'The PIN has expired. Please try again.']);
         }
@@ -108,6 +119,8 @@ class ForgotPasswordController extends Controller
 
         // Delete the PIN
         $pinRecord->delete();
+
+        app(AuthRateLimiter::class)->clearRequest($request);
 
         return redirect()->route('admin.login')
             ->with('status', 'Your password has been reset!');

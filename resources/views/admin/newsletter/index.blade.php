@@ -30,7 +30,7 @@
                                     onsubmit="return confirm('Are you sure?');" style="display: inline;">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn-action" style="color: #e63946; background: #ffe5e5;">
+                                    <button type="submit" class="btn-action" style="color: #ef4444; background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.25);">
                                         <i data-lucide="trash-2" style="width: 16px;"></i>
                                     </button>
                                 </form>

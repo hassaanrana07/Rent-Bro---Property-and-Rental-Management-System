@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Models\SiteSetting;
 use App\Models\ContentSection;
+use App\Models\SiteSetting;
 use Illuminate\Database\Seeder;
 
 class CMSSeeder extends Seeder
@@ -33,14 +33,14 @@ class CMSSeeder extends Seeder
                 'page' => 'home',
                 'title' => 'Find Your Perfect <span class="accent-text">Home</span> Today',
                 'subtitle' => 'Premium rental properties in the heart of Pakistan. Experience a new standard of living with RentBro.',
-                'order' => 1
+                'order' => 1,
             ]
         );
 
         $hero->allBlocks()->create([
             'title' => 'Main Hero Image',
             'image' => 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1600&q=80',
-            'order' => 1
+            'order' => 1,
         ]);
 
         // 3. Homepage Features
@@ -50,7 +50,7 @@ class CMSSeeder extends Seeder
                 'page' => 'home',
                 'title' => 'Why Choose <span class="accent-text">RentBro</span>?',
                 'subtitle' => 'We provide the most streamlined and secure rental experience for both tenants and landlords.',
-                'order' => 2
+                'order' => 2,
             ]
         );
 
@@ -69,7 +69,7 @@ class CMSSeeder extends Seeder
                 'title' => 'Maintenance Support',
                 'content' => '24/7 dedicated support for all your property maintenance needs with real-time tracking.',
                 'link' => 'wrench',
-            ]
+            ],
         ];
 
         foreach ($featureBlocks as $index => $block) {
@@ -83,7 +83,7 @@ class CMSSeeder extends Seeder
                 'page' => 'home',
                 'title' => 'Our Premium <span class="accent-text">Services</span>',
                 'subtitle' => 'Professional property management solutions tailored to your unique needs.',
-                'order' => 3
+                'order' => 3,
             ]
         );
 
@@ -102,7 +102,7 @@ class CMSSeeder extends Seeder
                 'title' => 'Tenant Vetting',
                 'content' => 'Comprehensive background checks and verification for peace of mind.',
                 'image' => 'https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=800&q=80',
-            ]
+            ],
         ];
 
         foreach ($serviceBlocks as $index => $block) {

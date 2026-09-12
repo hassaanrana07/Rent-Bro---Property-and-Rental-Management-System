@@ -13,6 +13,7 @@ class LeaseController extends Controller
     public function index()
     {
         $leases = Lease::with(['tenant.user', 'unit.property'])->latest()->paginate(15);
+
         return view('admin.leases.index', compact('leases'));
     }
 
@@ -20,6 +21,7 @@ class LeaseController extends Controller
     {
         $tenants = Tenant::with('user')->get();
         $units = Unit::with('property')->where('status', 'vacant')->get();
+
         return view('admin.leases.create', compact('tenants', 'units'));
     }
 
@@ -30,12 +32,20 @@ class LeaseController extends Controller
             'unit_id' => 'required|exists:units,id',
             'start_date' => 'required|date',
             'end_date' => 'required|date|after:start_date',
-            'monthly_rent' => 'required|numeric|min:0',
-            'deposit_amount' => 'required|numeric|min:0',
+            'monthly_rent' => 'required|numeric|min:0|max:999999999999.99',
+            'deposit_amount' => 'required|numeric|min:0|max:999999999999.99',
             'status' => 'required|in:active,pending,ended,terminated',
         ]);
 
-        $lease = Lease::create($request->all());
+        $lease = Lease::create($request->only([
+            'tenant_id',
+            'unit_id',
+            'start_date',
+            'end_date',
+            'monthly_rent',
+            'deposit_amount',
+            'status',
+        ]));
 
         // Update unit status to occupied if lease is active
         if ($request->status === 'active') {
@@ -49,6 +59,7 @@ class LeaseController extends Controller
     {
         $tenants = Tenant::with('user')->get();
         $units = Unit::with('property')->get();
+
         return view('admin.leases.edit', compact('lease', 'tenants', 'units'));
     }
 
@@ -59,12 +70,20 @@ class LeaseController extends Controller
             'unit_id' => 'required|exists:units,id',
             'start_date' => 'required|date',
             'end_date' => 'required|date|after:start_date',
-            'monthly_rent' => 'required|numeric|min:0',
-            'deposit_amount' => 'required|numeric|min:0',
+            'monthly_rent' => 'required|numeric|min:0|max:999999999999.99',
+            'deposit_amount' => 'required|numeric|min:0|max:999999999999.99',
             'status' => 'required|in:active,pending,ended,terminated',
         ]);
 
-        $lease->update($request->all());
+        $lease->update($request->only([
+            'tenant_id',
+            'unit_id',
+            'start_date',
+            'end_date',
+            'monthly_rent',
+            'deposit_amount',
+            'status',
+        ]));
 
         // Update unit status logic
         if ($lease->status === 'active') {

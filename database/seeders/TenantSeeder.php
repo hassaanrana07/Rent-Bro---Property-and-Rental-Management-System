@@ -26,7 +26,7 @@ class TenantSeeder extends Seeder
                 [
                     'emergency_contact' => '+92 321 0000000',
                     'status' => 'active',
-                    'documents' => ['id_card' => 'path/to/id.jpg']
+                    'documents' => ['id_card' => 'path/to/id.jpg'],
                 ]
             );
 
@@ -39,7 +39,7 @@ class TenantSeeder extends Seeder
                     'monthly_rent' => $unit->rent_amount,
                     'deposit_amount' => $unit->rent_amount * 2,
                     'status' => 'active',
-                    'agreement_path' => 'leases/sample_agreement.pdf'
+                    'agreement_path' => 'leases/sample_agreement.pdf',
                 ]
             );
         }

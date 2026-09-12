@@ -32,7 +32,7 @@
                             style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--gray); width: 18px;"></i>
                         <input id="pin" type="text" name="pin" required autofocus maxlength="5"
                             style="width: 100%; padding: 12px 12px 12px 45px; border: 1px solid #ddd; border-radius: 10px; font-size: 15px; letter-spacing: 2px; transition: all 0.3s;"
-                            placeholder="12345">
+                            placeholder="•••••">
                     </div>
                     @error('pin')
                         <span style="color: #e63946; font-size: 13px; display: block; margin-top: 5px;">{{ $message }}</span>

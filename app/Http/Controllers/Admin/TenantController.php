@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Role;
 use App\Models\Tenant;
 use App\Models\User;
-use App\Models\Role;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
@@ -14,6 +14,7 @@ class TenantController extends Controller
     public function index()
     {
         $tenants = Tenant::with('user')->latest()->paginate(15);
+
         return view('admin.tenants.index', compact('tenants'));
     }
 
@@ -23,7 +24,8 @@ class TenantController extends Controller
         // Usually, a tenant is a User with a Tenant profile.
         $users = User::whereDoesntHave('tenantProfile')
             ->whereHas('role', function ($q) {
-                $q->where('slug', 'tenant'); })
+                $q->where('slug', 'tenant');
+            })
             ->get();
 
         return view('admin.tenants.create', compact('users'));
@@ -33,16 +35,16 @@ class TenantController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users',
-            'password' => 'required|min:8',
-            'phone' => 'nullable|string',
-            'emergency_contact' => 'nullable|string',
+            'email' => 'required|email|max:255|unique:users,email',
+            'password' => 'required|string|min:8|max:255',
+            'phone' => ['nullable', 'string', 'max:25', 'regex:/^[\+0-9\s\-\(\)]+$/'],
+            'emergency_contact' => 'nullable|string|max:255',
             'status' => 'required|in:active,inactive,pending',
         ]);
 
         // 1. Find or create tenant role
         $role = Role::where('slug', 'tenant')->first();
-        if (!$role) {
+        if (! $role) {
             $role = Role::create(['name' => 'Tenant', 'slug' => 'tenant']);
         }
 
@@ -75,8 +77,8 @@ class TenantController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'phone' => 'nullable|string',
-            'emergency_contact' => 'nullable|string',
+            'phone' => ['nullable', 'string', 'max:25', 'regex:/^[\+0-9\s\-\(\)]+$/'],
+            'emergency_contact' => 'nullable|string|max:255',
             'status' => 'required|in:active,inactive,pending',
         ]);
 
@@ -96,6 +98,7 @@ class TenantController extends Controller
     public function destroy(Tenant $tenant)
     {
         $tenant->delete();
+
         return redirect()->route('admin.tenants.index')->with('success', 'Tenant deleted successfully.');
     }
 }

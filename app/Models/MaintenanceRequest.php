@@ -12,8 +12,18 @@ class MaintenanceRequest extends Model
         'title',
         'description',
         'priority',
-        'status'
+        'status',
+        'cost',
     ];
+
+    protected $casts = [
+        'cost' => 'decimal:2',
+    ];
+
+    public function getFormattedCostAttribute(): string
+    {
+        return 'PKR '.number_format($this->cost);
+    }
 
     public function unit()
     {

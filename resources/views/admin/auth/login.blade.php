@@ -580,10 +580,10 @@
               name="email" 
               id="email" 
               class="form-input" 
-              value="{{ old('email', 'admin@rentbro.com') }}" 
+              value="{{ old('email', app()->environment('local') ? config('admin.email', 'admin@rentbro.com') : '') }}" 
               required 
               autofocus 
-              placeholder="admin@rentbro.com"
+              placeholder="{{ app()->environment('local') ? config('admin.email', 'admin@rentbro.com') : 'admin@domain.com' }}"
               autocomplete="email"
             >
           </div>
@@ -626,7 +626,8 @@
         </button>
       </form>
 
-      <!-- Default Credentials Helper Card -->
+      <!-- Default Credentials Helper Card (Local Environment Only) -->
+      @if (app()->environment('local'))
       <div class="credentials-hint">
         <div class="credentials-hint-header">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px;">
@@ -634,17 +635,18 @@
             <line x1="12" y1="16" x2="12" y2="12"/>
             <line x1="12" y1="8" x2="12.01" y2="8"/>
           </svg>
-          <span>Default System Credentials</span>
+          <span>Development Default Credentials</span>
         </div>
         <div class="credentials-row">
           <span class="label">Email:</span>
-          <span class="val">admin@rentbro.com</span>
+          <span class="val">{{ config('admin.email', 'admin@rentbro.com') }}</span>
         </div>
         <div class="credentials-row">
           <span class="label">Password:</span>
-          <span class="val">password</span>
+          <span class="val">{{ config('admin.password', 'password') }}</span>
         </div>
       </div>
+      @endif
 
       <!-- Return to Public Site -->
       <div class="footer-nav">

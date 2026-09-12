@@ -29,18 +29,17 @@
     <div class="hero-body">
       <!-- Left Column: Typography & Description (No Buttons) -->
       <div class="hero-left">
-        <div class="subtitle-badge">NEXT-GEN RENTAL &amp; PROPERTY MANAGEMENT</div>
-        <div class="pre-title">C U R A T E D &bull; E S T A T E S</div>
+        <div class="subtitle-badge">{{ isset($cms['hero']) ? ($cms['hero']->blocks->where('title', 'Hero Subtitle Badge')->first()->content ?? 'NEXT-GEN RENTAL & PROPERTY MANAGEMENT') : 'NEXT-GEN RENTAL & PROPERTY MANAGEMENT' }}</div>
+        <div class="pre-title">{{ isset($cms['hero']) ? ($cms['hero']->blocks->where('title', 'Hero Pre-Title')->first()->content ?? 'C U R A T E D • E S T A T E S') : 'C U R A T E D • E S T A T E S' }}</div>
         <h1 class="main-title">
-          <span class="highlight">V</span>erified Rentals
+          {!! $cms['hero']->title ?? '<span class="highlight">V</span>erified Rentals' !!}
         </h1>
         <div class="sub-date">E X C L U S I V E &bull; P O R T F O L I O S</div>
 
         <div class="description-block">
           <div class="vertical-line"></div>
           <p class="description-text">
-            ARCHITECTURAL MASTERPIECES WITH<br />
-            END-TO-END <span class="highlight-text">DIGITAL LEASING &amp; ZERO BROKERAGE.</span>
+            {!! $cms['hero']->subtitle ?? 'ARCHITECTURAL MASTERPIECES WITH<br />END-TO-END <span class="highlight-text">DIGITAL LEASING &amp; ZERO BROKERAGE.</span>' !!}
           </p>
         </div>
       </div>
@@ -103,14 +102,14 @@
 
     <div class="villa-body">
       <!-- Left Content Column -->
+      <!-- Left Content Column -->
       <div class="villa-left">
         <div class="subtitle-badge">VERIFIED RESIDENCES</div>
         <h2 class="villa-heading">
-          Where Elegance<br />
-          Meets High Yields
+          {!! $cms['villa']->title ?? 'Where Elegance<br />Meets High Yields' !!}
         </h2>
         <p class="villa-desc">
-          A rare collection of verified residences and commercial assets crafted for discerning tenants and institutional investors seeking zero-brokerage digital leasing.
+          {!! $cms['villa']->subtitle ?? 'A rare collection of verified residences and commercial assets crafted for discerning tenants and institutional investors seeking zero-brokerage digital leasing.' !!}
         </p>
 
         <div class="villa-cta-group">
@@ -136,44 +135,63 @@
 
       <!-- Right Column: Floating Glassmorphic Feature Cards -->
       <div class="villa-right">
-        <div class="feature-card">
-          <div class="feature-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width: 24px; height: 24px;">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-            </svg>
+        @php
+          $villaCards = isset($cms['villa']) ? $cms['villa']->blocks : collect();
+        @endphp
+        @if($villaCards && $villaCards->count() > 0)
+          @foreach($villaCards as $card)
+            <div class="feature-card">
+              <div class="feature-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width: 24px; height: 24px;">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+              </div>
+              <div class="feature-info">
+                <h3>{{ $card->title }}</h3>
+                <p>{{ $card->content }}</p>
+              </div>
+            </div>
+          @endforeach
+        @else
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width: 24px; height: 24px;">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+            </div>
+            <div class="feature-info">
+              <h3>Zero Brokerage Fee</h3>
+              <p>Direct landlord &amp; resident leases with 0% middleman commission.</p>
+            </div>
           </div>
-          <div class="feature-info">
-            <h3>Zero Brokerage Fee</h3>
-            <p>Direct landlord &amp; resident leases with 0% middleman commission.</p>
-          </div>
-        </div>
 
-        <div class="feature-card">
-          <div class="feature-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width: 24px; height: 24px;">
-              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-              <circle cx="8.5" cy="8.5" r="1.5"/>
-              <polyline points="21 15 16 10 5 21"/>
-            </svg>
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width: 24px; height: 24px;">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+                <polyline points="21 15 16 10 5 21"/>
+              </svg>
+            </div>
+            <div class="feature-info">
+              <h3>100% Certified Titles</h3>
+              <p>Every estate verified for legal compliance and pristine ownership.</p>
+            </div>
           </div>
-          <div class="feature-info">
-            <h3>100% Certified Titles</h3>
-            <p>Every estate verified for legal compliance and pristine ownership.</p>
-          </div>
-        </div>
 
-        <div class="feature-card">
-          <div class="feature-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width: 24px; height: 24px;">
-              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-            </svg>
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width: 24px; height: 24px;">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              </svg>
+            </div>
+            <div class="feature-info">
+              <h3>24/7 Digital Concierge</h3>
+              <p>Automated maintenance dispatch, payment ledgers &amp; tenant support.</p>
+            </div>
           </div>
-          <div class="feature-info">
-            <h3>24/7 Digital Concierge</h3>
-            <p>Automated maintenance dispatch, payment ledgers &amp; tenant support.</p>
-          </div>
-        </div>
+        @endif
       </div>
     </div>
 
@@ -209,10 +227,10 @@
     <!-- Top Header: Elegant Portfolio Header (No person image) -->
     <div class="agent-header">
       <div class="agent-header-left" style="max-width: 600px;">
-        <div class="subtitle-badge">CURATED PORTFOLIOS</div>
-        <h2 class="agent-name" style="font-size: clamp(38px, 4.8vw, 68px); margin-bottom: 6px;">Featured Estates</h2>
+        <div class="subtitle-badge">{{ isset($cms['featured_estates']) ? ($cms['featured_estates']->blocks->first()->content ?? 'CURATED PORTFOLIOS') : 'CURATED PORTFOLIOS' }}</div>
+        <h2 class="agent-name" style="font-size: clamp(38px, 4.8vw, 68px); margin-bottom: 6px;">{{ $cms['featured_estates']->title ?? 'Featured Estates' }}</h2>
         <div class="agent-gold-line"></div>
-        <p class="agent-title">Verified architectural penthouses, beachfront villas, and executive office spaces ready for immediate occupancy.</p>
+        <p class="agent-title">{{ $cms['featured_estates']->subtitle ?? 'Verified architectural penthouses, beachfront villas, and executive office spaces ready for immediate occupancy.' }}</p>
       </div>
 
       <div style="display: flex; align-items: center; gap: 16px;">
@@ -240,13 +258,13 @@
           $image = $property->image ?: asset('images/property_cliffside.png');
           $badgeNum = sprintf('%02d', $index + 1);
         @endphp
-        <a href="{{ route('properties.show', $property->id) }}" class="property-card" style="text-decoration: none; color: inherit; cursor: pointer;">
+        <a href="{{ route('properties.show', $property->id) }}" class="property-card" style="text-decoration: none; color: inherit; cursor: pointer; display: block;">
           <div class="property-card-bg" style="background-image: url('{{ $image }}');"></div>
           <div class="property-card-overlay"></div>
           <div class="property-badge">{{ $badgeNum }}</div>
           <div class="property-content">
             <h3 class="property-title">{{ $property->name }}</h3>
-            <p class="property-location">{{ $property->city }}, {{ $property->state ?? 'Prime Area' }} &bull; <span style="color: var(--gold); font-weight: 700;">{{ $priceFormatted }}</span></p>
+            <p class="property-location">{{ $property->locality ? $property->locality . ', ' : '' }}{{ $property->city }} &bull; <span style="color: var(--gold); font-weight: 700;">{{ $property->formatted_price }}</span></p>
             <div class="property-actions">
               <span class="prop-social-btn" title="View Property Details">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;">

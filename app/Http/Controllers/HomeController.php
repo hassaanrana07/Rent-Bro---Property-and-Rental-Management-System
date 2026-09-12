@@ -28,12 +28,12 @@ class HomeController extends Controller
     public function subscribe(Request $request)
     {
         $validated = $request->validate([
-            'email' => 'required|email'
+            'email' => 'required|email|max:255',
         ]);
 
         return response()->json([
             'success' => true,
-            'message' => 'Thank you for subscribing! You will receive exclusive luxury estate updates.'
+            'message' => 'Thank you for subscribing! You will receive exclusive luxury estate updates.',
         ]);
     }
 }

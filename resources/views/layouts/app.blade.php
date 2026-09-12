@@ -32,12 +32,12 @@
       <span class="logo-text">RENT<span style="color: var(--gold);">-BRO</span></span>
     </a>
 
-    <!-- Desktop Navigation Pill: Strict Order 1. Home, 2. Services, 3. About, 4. Properties, 5. Contact -->
+    <!-- Desktop Navigation: Strict Order: Home, Services, About, Property, Contact -->
     <nav class="desktop-nav-pill">
       <a href="{{ route('home') }}" class="nav-item {{ request()->routeIs('home') ? 'active' : '' }}">Home</a>
       <a href="{{ route('services') }}" class="nav-item {{ request()->routeIs('services*') ? 'active' : '' }}">Services</a>
       <a href="{{ route('about') }}" class="nav-item {{ request()->routeIs('about*') ? 'active' : '' }}">About</a>
-      <a href="{{ route('properties') }}" class="nav-item {{ request()->routeIs('properties*') ? 'active' : '' }}">Properties</a>
+      <a href="{{ route('properties') }}" class="nav-item {{ request()->routeIs('properties*') ? 'active' : '' }}">Property</a>
       <a href="{{ route('contact') }}" class="nav-item {{ request()->routeIs('contact*') ? 'active' : '' }}">Contact</a>
     </nav>
   </header>

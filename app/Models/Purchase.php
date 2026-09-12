@@ -12,7 +12,7 @@ class Purchase extends Model
         'unit_id',
         'amount',
         'payment_status',
-        'transaction_id'
+        'transaction_id',
     ];
 
     public function user()

@@ -12,4 +12,5 @@ return [
     */
     'email' => env('ADMIN_EMAIL', 'admin@rentbro.com'),
     'password' => env('ADMIN_PASSWORD', 'password'),
+    'default_seeder_password' => env('SEEDER_DEFAULT_PASSWORD', 'password'),
 ];
